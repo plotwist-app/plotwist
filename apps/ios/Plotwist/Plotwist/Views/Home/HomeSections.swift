@@ -23,12 +23,12 @@ struct ForYouSection: View {
     VStack(alignment: .leading, spacing: 12) {
       VStack(alignment: .leading, spacing: 4) {
         Text(title)
-          .font(.title3.bold())
+          .sectionTitleStyle()
           .foregroundColor(.appForegroundAdaptive)
 
         if !subtitle.isEmpty {
           Text(subtitle)
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundColor(.appMutedForegroundAdaptive)
         }
       }
@@ -37,49 +37,9 @@ struct ForYouSection: View {
       ScrollView(.horizontal, showsIndicators: false) {
         HStack(spacing: 12) {
           ForEach(items.prefix(15)) { item in
-            NavigationLink {
-              MediaDetailView(
-                mediaId: item.id,
-                mediaType: item.mediaType ?? "movie"
-              )
-            } label: {
+            MediaLink(item: item, mediaType: item.mediaType ?? "movie") {
               HomePosterCard(item: item)
             }
-            .buttonStyle(.plain)
-          }
-        }
-        .padding(.horizontal, 24)
-        .padding(.vertical, 4)
-      }
-      .scrollClipDisabled()
-    }
-  }
-}
-
-// MARK: - Continue Watching Section
-struct ContinueWatchingSection: View {
-  let items: [SearchResult]
-  let title: String
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 12) {
-      Text(title)
-        .font(.title3.bold())
-        .foregroundColor(.appForegroundAdaptive)
-        .padding(.horizontal, 24)
-
-      ScrollView(.horizontal, showsIndicators: false) {
-        HStack(spacing: 12) {
-          ForEach(items) { item in
-            NavigationLink {
-              MediaDetailView(
-                mediaId: item.id,
-                mediaType: item.mediaType ?? "movie"
-              )
-            } label: {
-              HomeSectionCard(item: item)
-            }
-            .buttonStyle(.plain)
           }
         }
         .padding(.horizontal, 24)
@@ -96,24 +56,18 @@ struct WatchlistSection: View {
   let title: String
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 12) {
+    VStack(alignment: .leading, spacing: 14) {
       Text(title)
-        .font(.title3.bold())
+        .sectionTitleStyle()
         .foregroundColor(.appForegroundAdaptive)
         .padding(.horizontal, 24)
 
       ScrollView(.horizontal, showsIndicators: false) {
         HStack(spacing: 12) {
           ForEach(items) { item in
-            NavigationLink {
-              MediaDetailView(
-                mediaId: item.id,
-                mediaType: item.mediaType ?? "movie"
-              )
-            } label: {
+            MediaLink(item: item, mediaType: item.mediaType ?? "movie") {
               HomeSectionCard(item: item)
             }
-            .buttonStyle(.plain)
           }
         }
         .padding(.horizontal, 24)
@@ -134,7 +88,7 @@ struct HomeSectionView: View {
   var initialTVSeriesSubcategory: TVSeriesSubcategory?
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 12) {
+    VStack(alignment: .leading, spacing: 14) {
       NavigationLink {
         CategoryListView(
           categoryType: categoryType,
@@ -144,11 +98,11 @@ struct HomeSectionView: View {
       } label: {
         HStack(spacing: 6) {
           Text(title)
-            .font(.title3.bold())
+            .sectionTitleStyle()
             .foregroundColor(.appForegroundAdaptive)
 
           Image(systemName: "chevron.right")
-            .font(.system(size: 12, weight: .semibold))
+            .font(.system(size: 12, weight: .medium))
             .foregroundColor(.appMutedForegroundAdaptive)
 
           Spacer()
@@ -159,15 +113,9 @@ struct HomeSectionView: View {
       ScrollView(.horizontal, showsIndicators: false) {
         HStack(spacing: 12) {
           ForEach(items.prefix(10)) { item in
-            NavigationLink {
-              MediaDetailView(
-                mediaId: item.id,
-                mediaType: mediaType
-              )
-            } label: {
+            MediaLink(item: item, mediaType: mediaType) {
               HomePosterCard(item: item)
             }
-            .buttonStyle(.plain)
           }
         }
         .padding(.horizontal, 24)

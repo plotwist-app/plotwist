@@ -1039,7 +1039,29 @@ struct Episode: Codable, Identifiable {
     guard let stillPath else { return nil }
     return URL(string: "https://image.tmdb.org/t/p/w500\(stillPath)")
   }
+
+  /// Still at full-width resolution.
+  var heroURL: URL? {
+    guard let stillPath else { return nil }
+    return URL(string: "https://image.tmdb.org/t/p/original\(stillPath)")
+  }
   
+  /// Episodes without a date have not been scheduled yet.
+  var hasAired: Bool {
+    guard let airDate, !airDate.isEmpty else { return false }
+    let formatter = DateFormatter()
+    formatter.locale = Locale(identifier: "en_US_POSIX")
+    formatter.dateFormat = "yyyy-MM-dd"
+    return airDate <= formatter.string(from: Date())
+  }
+
+  /// "S1 E3"
+  var code: String {
+    L10n.current.seasonEpisodeShort
+      .replacingOccurrences(of: "%s", with: "\(seasonNumber)")
+      .replacingOccurrences(of: "%e", with: "\(episodeNumber)")
+  }
+
   var formattedRuntime: String? {
     guard let runtime = runtime, runtime > 0 else { return nil }
     if runtime >= 60 {

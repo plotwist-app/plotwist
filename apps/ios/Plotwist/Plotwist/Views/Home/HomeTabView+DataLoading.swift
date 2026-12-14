@@ -385,6 +385,43 @@ extension HomeTabView {
     }
   }
 
+  // MARK: - Filters
+
+  /// Fills shelves that the user's preferences kept out of the main feed.
+  @MainActor
+  func loadFilterItems(_ filter: HomeFilter) async {
+    let language = Language.current.rawValue
+    let service = TMDBService.shared
+
+    switch filter {
+    case .all:
+      break
+    case .movies:
+      if nowPlayingItems.isEmpty {
+        nowPlayingItems = (try? await service.getNowPlayingMovies(language: language).results) ?? []
+      }
+      if popularMovies.isEmpty {
+        popularMovies = (try? await service.getPopularMovies(language: language).results) ?? []
+      }
+    case .series:
+      if airingTodayItems.isEmpty {
+        airingTodayItems =
+          (try? await service.getAiringTodayTVSeries(language: language).results) ?? []
+      }
+      if popularTVSeries.isEmpty {
+        popularTVSeries = (try? await service.getPopularTVSeries(language: language).results) ?? []
+      }
+    case .animes:
+      if animeItems.isEmpty {
+        animeItems = (try? await service.getPopularAnimes(language: language).results) ?? []
+      }
+      if topRatedAnimeItems.isEmpty {
+        topRatedAnimeItems =
+          (try? await service.getTopRatedAnimes(language: language).results) ?? []
+      }
+    }
+  }
+
   // MARK: - Top Rated
 
   @MainActor

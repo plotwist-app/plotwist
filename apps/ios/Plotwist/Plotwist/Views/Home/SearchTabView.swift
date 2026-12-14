@@ -76,7 +76,7 @@ struct SearchTabView: View {
     ScrollView(showsIndicators: false) {
       VStack(alignment: .leading, spacing: 16) {
         Text(strings.youAreLookingFor)
-          .font(.headline)
+          .font(.app(.headline, .medium))
           .foregroundColor(.appForegroundAdaptive)
           .padding(.horizontal, 24)
           .padding(.top, 16)
@@ -91,7 +91,7 @@ struct SearchTabView: View {
                 .foregroundColor(.appMutedForegroundAdaptive)
 
               Text(searchText)
-                .font(.body)
+                .font(.app(.body))
                 .foregroundColor(.appForegroundAdaptive)
                 .lineLimit(1)
 
@@ -105,7 +105,7 @@ struct SearchTabView: View {
           if isLoadingAutocomplete && autocompleteSuggestions.isEmpty {
             ForEach(0..<3, id: \.self) { _ in
               Rectangle()
-                .fill(Color.appBorderAdaptive)
+                .fill(Color.appDividerAdaptive)
                 .frame(height: 1)
                 .padding(.leading, 60)
 
@@ -128,7 +128,7 @@ struct SearchTabView: View {
           } else if !autocompleteSuggestions.isEmpty {
             ForEach(autocompleteSuggestions.prefix(8)) { suggestion in
               Rectangle()
-                .fill(Color.appBorderAdaptive)
+                .fill(Color.appDividerAdaptive)
                 .frame(height: 1)
                 .padding(.leading, 60)
 
@@ -141,7 +141,7 @@ struct SearchTabView: View {
                     .foregroundColor(.appMutedForegroundAdaptive)
 
                   Text(suggestion.displayTitle)
-                    .font(.body)
+                    .font(.app(.body))
                     .foregroundColor(.appForegroundAdaptive)
                     .lineLimit(1)
 
@@ -191,7 +191,7 @@ struct SearchTabView: View {
   private var profilesSection: some View {
     VStack(alignment: .leading, spacing: 12) {
       Text(strings.profiles)
-        .font(.headline)
+        .font(.app(.headline, .medium))
         .foregroundColor(.appForegroundAdaptive)
 
       VStack(spacing: 0) {
@@ -220,13 +220,13 @@ struct SearchTabView: View {
 
               VStack(alignment: .leading, spacing: 2) {
                 Text(user.username)
-                  .font(.body.weight(.medium))
+                  .font(.app(.body, .medium))
                   .foregroundColor(.appForegroundAdaptive)
                   .lineLimit(1)
 
                 if user.isFollowed {
                   Text(strings.followingLabel)
-                    .font(.caption)
+                    .font(.app(.caption))
                     .foregroundColor(.appMutedForegroundAdaptive)
                 }
               }
@@ -242,7 +242,7 @@ struct SearchTabView: View {
           .buttonStyle(.plain)
 
           if user.id != userResults.last?.id {
-            Divider()
+            Hairline()
           }
         }
       }
@@ -254,7 +254,7 @@ struct SearchTabView: View {
       .fill(Color.appForegroundAdaptive.opacity(0.1))
       .overlay(
         Text(String(username.prefix(1)).uppercased())
-          .font(.subheadline.weight(.semibold))
+          .font(.app(.subheadline, .medium))
           .foregroundColor(.appForegroundAdaptive)
       )
   }
@@ -264,7 +264,7 @@ struct SearchTabView: View {
       VStack(alignment: .leading, spacing: 16) {
         HStack {
           Text(strings.recentSearches)
-            .font(.headline)
+            .font(.app(.headline, .medium))
             .foregroundColor(.appForegroundAdaptive)
 
           Spacer()
@@ -273,7 +273,7 @@ struct SearchTabView: View {
             clearRecentSearches()
           } label: {
             Text(strings.clearAll)
-              .font(.subheadline)
+              .font(.app(.subheadline))
               .foregroundColor(.appMutedForegroundAdaptive)
           }
         }
@@ -291,7 +291,7 @@ struct SearchTabView: View {
                   .foregroundColor(.appMutedForegroundAdaptive)
 
                 Text(search)
-                  .font(.body)
+                  .font(.app(.body))
                   .foregroundColor(.appForegroundAdaptive)
                   .lineLimit(1)
 
@@ -313,7 +313,7 @@ struct SearchTabView: View {
 
             if search != recentSearches.last {
               Rectangle()
-                .fill(Color.appBorderAdaptive)
+                .fill(Color.appDividerAdaptive)
                 .frame(height: 1)
                 .padding(.leading, 60)
             }
@@ -401,7 +401,7 @@ struct SearchTabView: View {
         .font(.system(size: 36))
         .foregroundColor(.appMutedForegroundAdaptive.opacity(0.5))
       Text(strings.searchPlaceholder)
-        .font(.subheadline)
+        .font(.app(.subheadline))
         .foregroundColor(.appMutedForegroundAdaptive)
       Spacer()
     }
@@ -549,21 +549,15 @@ struct SearchSection: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       Text(title)
-        .font(.headline)
+        .font(.app(.headline, .medium))
         .foregroundColor(.appForegroundAdaptive)
 
       LazyVGrid(columns: columns, spacing: 12) {
         ForEach(results.prefix(9)) { result in
           if result.mediaType != "person" {
-            NavigationLink {
-              MediaDetailView(
-                mediaId: result.id,
-                mediaType: result.mediaType ?? "movie"
-              )
-            } label: {
+            MediaLink(item: result, mediaType: result.mediaType ?? "movie") {
               PosterCard(result: result)
             }
-            .buttonStyle(.plain)
           } else {
             NavigationLink {
               PersonDetailView(personId: result.id)

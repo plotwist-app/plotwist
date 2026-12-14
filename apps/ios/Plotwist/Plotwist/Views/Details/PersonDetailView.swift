@@ -152,7 +152,7 @@ struct PersonDetailView: View {
         .padding(.bottom, posterOverlapOffset)
 
         Text(person.name)
-          .font(.title3.bold())
+          .font(.app(.title3, .medium))
           .foregroundColor(.appForegroundAdaptive)
 
         Spacer()
@@ -182,7 +182,7 @@ struct PersonDetailView: View {
   private func biographySection(_ bio: String) -> some View {
     VStack(alignment: .leading, spacing: 8) {
       Text(bio)
-        .font(.subheadline)
+        .font(.app(.subheadline))
         .foregroundColor(.appMutedForegroundAdaptive)
         .lineSpacing(6)
         .lineLimit(showFullBio ? nil : 4)
@@ -194,7 +194,7 @@ struct PersonDetailView: View {
           }
         } label: {
           Text(showFullBio ? strings.showLess : strings.showMore)
-            .font(.subheadline.weight(.medium))
+            .font(.app(.subheadline, .medium))
             .foregroundColor(.appForegroundAdaptive)
         }
       }
@@ -218,7 +218,7 @@ struct PersonDetailView: View {
   private var filmographySection: some View {
     VStack(alignment: .leading, spacing: 12) {
       Text(strings.filmography)
-        .font(.headline)
+        .font(.app(.headline, .medium))
         .foregroundColor(.appForegroundAdaptive)
         .padding(.horizontal, 24)
 
@@ -246,15 +246,12 @@ struct PersonDetailView: View {
       ScrollView(.horizontal, showsIndicators: false) {
         HStack(alignment: .top, spacing: 12) {
           ForEach(sortedCredits) { item in
-            NavigationLink {
-              MediaDetailView(
-                mediaId: item.id,
-                mediaType: item.mediaType ?? "movie"
-              )
-            } label: {
+            MediaLink(
+              mediaId: item.id, mediaType: item.mediaType ?? "movie", title: item.displayTitle,
+              backdropURL: item.backdropURL, posterURL: item.posterURL, cornerRadius: 0
+            ) {
               FilmographyCard(item: item)
             }
-            .buttonStyle(.plain)
           }
         }
         .padding(.horizontal, 24)
@@ -315,23 +312,23 @@ private struct FilmographyCard: View {
 
       VStack(alignment: .leading, spacing: 2) {
         Text(item.displayTitle)
-          .font(.caption.weight(.medium))
+          .font(.app(.caption, .medium))
           .foregroundColor(.appForegroundAdaptive)
           .lineLimit(2)
 
         if let character = item.character, !character.isEmpty {
           Text(character)
-            .font(.caption)
+            .font(.app(.caption))
             .foregroundColor(.appMutedForegroundAdaptive)
             .lineLimit(1)
         } else if let job = item.job, !job.isEmpty {
           Text(job)
-            .font(.caption)
+            .font(.app(.caption))
             .foregroundColor(.appMutedForegroundAdaptive)
             .lineLimit(1)
         } else if let year = item.year {
           Text(year)
-            .font(.caption)
+            .font(.app(.caption))
             .foregroundColor(.appMutedForegroundAdaptive)
         }
       }

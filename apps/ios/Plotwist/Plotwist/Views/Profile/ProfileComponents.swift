@@ -43,7 +43,7 @@ struct ProfileAvatar: View {
       .fill(Color.appInputFilled)
       .overlay(
         Text(String(username.prefix(1)).uppercased())
-          .font(.system(size: size * 0.4, weight: .bold))
+          .font(.app(size: size * 0.4, weight: .medium))
           .foregroundColor(.appForegroundAdaptive)
       )
   }
@@ -94,7 +94,7 @@ struct ProBadge: View {
 
   var body: some View {
     Text(label)
-      .font(.system(size: size.fontSize, weight: .semibold))
+      .font(.app(size: size.fontSize, weight: .medium))
       .foregroundColor(colorScheme == .dark ? .white : .appForegroundAdaptive)
       .padding(.horizontal, size.horizontalPadding)
       .padding(.vertical, size.verticalPadding)
@@ -141,7 +141,7 @@ struct CollectionCountBadge: View {
 
   var body: some View {
     Text("\(count)")
-      .font(.system(size: 10, weight: .semibold))
+      .font(.app(size: 10, weight: .medium))
       .foregroundColor(colorScheme == .dark ? .white : .appForegroundAdaptive)
       .contentTransition(.numericText())
       .padding(.horizontal, 8)
@@ -162,11 +162,21 @@ struct CollectionCountBadge: View {
 // MARK: - Poster Image Store
 /// Stores poster UIImages directly in a regular Dictionary (no auto-eviction like NSCache).
 /// This guarantees images are available synchronously for drag/context menu previews.
+@MainActor
 final class PosterImageStore {
   static let shared = PosterImageStore()
   private var images: [String: UIImage] = [:]
+  private var details: [String: MovieDetails] = [:]
 
   private init() {}
+
+  func setDetails(_ value: MovieDetails, tmdbId: Int, mediaType: String) {
+    details[key(tmdbId, mediaType)] = value
+  }
+
+  func getDetails(tmdbId: Int, mediaType: String) -> MovieDetails? {
+    details[key(tmdbId, mediaType)]
+  }
 
   private func key(_ tmdbId: Int, _ mediaType: String) -> String {
     "\(tmdbId)-\(mediaType)"
@@ -221,13 +231,15 @@ struct CachedPosterPreview: View {
 struct ProfileItemCard: View {
   let tmdbId: Int
   let mediaType: String
+  var onDetails: ((MovieDetails) -> Void)?
   @State private var loadedImage: UIImage?
 
   /// Initializes image synchronously from PosterImageStore so the view never
   /// shows a blank frame — even when SwiftUI recreates the struct during drag.
-  init(tmdbId: Int, mediaType: String) {
+  init(tmdbId: Int, mediaType: String, onDetails: ((MovieDetails) -> Void)? = nil) {
     self.tmdbId = tmdbId
     self.mediaType = mediaType
+    self.onDetails = onDetails
     _loadedImage = State(
       initialValue: PosterImageStore.shared.getImage(tmdbId: tmdbId, mediaType: mediaType)
     )
@@ -258,23 +270,14 @@ struct ProfileItemCard: View {
     if loadedImage != nil { return }
 
     do {
-      let type = mediaType == "MOVIE" ? "movie" : "tv"
-      let posterURL: URL?
-      if type == "movie" {
-        let details = try await TMDBService.shared.getMovieDetails(
-          id: tmdbId,
-          language: Language.current.rawValue
-        )
-        posterURL = details.posterURL
-      } else {
-        let details = try await TMDBService.shared.getTVSeriesDetails(
-          id: tmdbId,
-          language: Language.current.rawValue
-        )
-        posterURL = details.posterURL
-      }
+      let language = Language.current.rawValue
+      let details = mediaType == "MOVIE"
+        ? try await TMDBService.shared.getMovieDetails(id: tmdbId, language: language)
+        : try await TMDBService.shared.getTVSeriesDetails(id: tmdbId, language: language)
+      PosterImageStore.shared.setDetails(details, tmdbId: tmdbId, mediaType: mediaType)
+      onDetails?(details)
 
-      if let posterURL {
+      if let posterURL = details.posterURL {
         let image = await ImageCache.shared.loadImage(from: posterURL)
         if let image {
           loadedImage = image
@@ -310,7 +313,7 @@ struct ProfileItemPreview: View {
 
       if !title.isEmpty {
         Text(title)
-          .font(.footnote.weight(.medium))
+          .font(.app(.footnote, .medium))
           .foregroundColor(.appForegroundAdaptive)
           .lineLimit(2)
           .multilineTextAlignment(.center)
@@ -347,116 +350,6 @@ struct ProfileItemPreview: View {
     } catch {
       print("Error loading preview: \(error)")
     }
-  }
-}
-
-// MARK: - Profile Badge
-struct ProfileBadge: View {
-  let text: String
-  var prefix: String? = nil
-  var icon: String? = nil
-  var logoURL: URL? = nil
-
-  var body: some View {
-    HStack(spacing: 6) {
-      if let prefix {
-        Text(prefix)
-          .font(.caption)
-      }
-
-      if let icon {
-        Image(systemName: icon)
-          .font(.system(size: 12))
-          .foregroundColor(.appForegroundAdaptive)
-      }
-
-      if let logoURL {
-        CachedAsyncImage(url: logoURL) { image in
-          image
-            .resizable()
-            .aspectRatio(contentMode: .fill)
-        } placeholder: {
-          Rectangle()
-            .fill(Color.appInputFilled)
-        }
-        .frame(width: 18, height: 18)
-        .cornerRadius(4)
-      }
-
-      Text(text)
-        .font(.caption)
-        .foregroundColor(.appForegroundAdaptive)
-        .lineLimit(1)
-        .truncationMode(.tail)
-    }
-    .padding(.horizontal, 10)
-    .padding(.vertical, 6)
-    .background(Color.appInputFilled)
-    .clipShape(RoundedRectangle(cornerRadius: 8))
-  }
-}
-
-// MARK: - Edit Profile Row
-struct EditProfileRow: View {
-  let label: String
-  let value: String
-  let labelWidth: CGFloat
-  var prefix: String? = nil
-
-  var body: some View {
-    HStack(alignment: .top, spacing: 16) {
-      Text(label)
-        .font(.subheadline)
-        .foregroundColor(.appMutedForegroundAdaptive)
-        .frame(width: labelWidth, alignment: .topLeading)
-        .multilineTextAlignment(.leading)
-
-      HStack(spacing: 8) {
-        if let prefix {
-          Text(prefix)
-            .font(.title3)
-        }
-        Text(value)
-          .font(.subheadline)
-          .foregroundColor(.appForegroundAdaptive)
-          .multilineTextAlignment(.leading)
-      }
-      .frame(maxWidth: .infinity, alignment: .leading)
-
-      Image(systemName: "chevron.right")
-        .font(.system(size: 14, weight: .medium))
-        .foregroundColor(.appMutedForegroundAdaptive)
-    }
-    .padding(.horizontal, 24)
-    .padding(.vertical, 16)
-    .contentShape(Rectangle())
-  }
-}
-
-// MARK: - Edit Profile Badge Row
-struct EditProfileBadgeRow<Content: View>: View {
-  let label: String
-  @ViewBuilder let content: Content
-
-  var body: some View {
-    HStack(alignment: .center, spacing: 16) {
-      Text(label)
-        .font(.subheadline)
-        .foregroundColor(.appMutedForegroundAdaptive)
-        .frame(width: 100, alignment: .leading)
-        .multilineTextAlignment(.leading)
-
-      content
-        .frame(maxWidth: .infinity, alignment: .leading)
-
-      Image(systemName: "chevron.right")
-        .font(.system(size: 14, weight: .medium))
-        .foregroundColor(.appMutedForegroundAdaptive)
-        .frame(width: 24, height: 24, alignment: .trailing)
-    }
-    .padding(.horizontal, 24)
-    .padding(.vertical, 16)
-    .contentShape(Rectangle())
   }
 }
 

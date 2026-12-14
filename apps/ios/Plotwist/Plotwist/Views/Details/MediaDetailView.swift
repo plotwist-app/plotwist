@@ -46,235 +46,65 @@ class MediaDetailCache {
 struct MediaDetailView: View {
   let mediaId: Int
   let mediaType: String
+  /// Image and title already on screen in the list, shown before the request finishes.
   var initialBackdropURL: URL? = nil
+  var initialTitle: String? = nil
+  var initialPosterURL: URL? = nil
+  /// Wide picture on the card that was tapped, when it is not the poster.
+  var initialPreviewURL: URL? = nil
 
-  @Environment(\.dismiss) private var dismiss
   @State private var details: MovieDetails?
-  @State private var isLoading = true
   @State private var userReview: Review?
   @State private var userItem: UserItem?
-  @State private var isLoadingUserReview = false
-  @State private var isLoadingUserItem = false
+  @State private var isLoadingUserReview = AuthService.shared.isAuthenticated
+  @State private var isLoadingUserItem = AuthService.shared.isAuthenticated
   @State private var showReviewSheet = false
+  @State private var showStatusSheet = false
   @State private var reviewsRefreshId = UUID()
   @State private var backdropImages: [TMDBImage] = []
   @State private var currentBackdropIndex = 0
+  @State private var strings = L10n.current
   @ObservedObject private var themeManager = ThemeManager.shared
 
-  // Favorite state (moved from actions bar to menu)
   @State private var isFavorite = false
   @State private var isTogglingFavorite = false
-
-  // Recommendation
   @State private var showRecommendSheet = false
-
-  // Section visibility state
-  @State private var hasCast = false
-  @State private var hasReviews = false
-  @State private var hasWhereToWatch = false
-  @State private var hasSeasons = false
-  @State private var hasRecommendations = false
-
-  // Collection state
-  @State private var collection: MovieCollection?
-  @State private var isCollectionExpanded = false
-  @State private var collectionAbovePoster = false
   @State private var showLoginPrompt = false
 
-  // Layout constants
-  private let cornerRadius: CGFloat = 24
-  private let posterOverlapOffset: CGFloat = -70
+  // Sections start visible (with a skeleton) and leave if they turn out empty.
+  @State private var reviewSummary: ReviewSummary?
+  @State private var hasLoadedReviews = false
+  @State private var hasReviews = true
+  @State private var hasWhereToWatch = true
+  @State private var hasRecommendations = true
+  @State private var hasCast = true
 
-  /// Resolve the best backdrop URL: prefer details (API), fall back to initialBackdropURL (from card cache)
-  private var resolvedBackdropURL: URL? {
-    details?.backdropURL ?? initialBackdropURL
+  @State private var collection: MovieCollection?
+  @State private var isCollectionExpanded = false
+
+  @State private var nextEpisode: NextEpisodeState?
+  @State private var isNextJustWatched = false
+  @State private var isSavingNext = false
+
+  private let reviewsAnchor = "reviews"
+
+  private var title: String {
+    details?.displayTitle ?? initialTitle ?? ""
+  }
+
+  private var heroURL: URL? {
+    initialBackdropURL ?? details?.backdropURL ?? details?.posterURL
   }
 
   var body: some View {
-    ZStack {
-      // Background color
-      Color.appBackgroundAdaptive.ignoresSafeArea()
-
-      if isLoading && initialBackdropURL == nil {
-        // No pre-cached backdrop available — show full skeleton
-        MediaDetailSkeletonView(cornerRadius: cornerRadius)
-      } else {
-        // Unified layout: backdrop stays in place, content transitions from skeleton → real
-        GeometryReader { geometry in
-          let backdropHeight = geometry.size.height * 0.45
-
-          ZStack(alignment: .topLeading) {
-            ScrollView(showsIndicators: false) {
-              VStack(alignment: .leading, spacing: 0) {
-                // MARK: Backdrop Section
-                ZStack(alignment: .bottomTrailing) {
-                  if !backdropImages.isEmpty {
-                    NavigationLink(
-                      destination: MediaImagesView(mediaId: mediaId, mediaType: mediaType)
-                    ) {
-                      CarouselBackdropView(
-                        images: backdropImages,
-                        height: backdropHeight + cornerRadius,
-                        currentIndex: $currentBackdropIndex
-                      )
-                    }
-                    .buttonStyle(.plain)
-                  } else if let url = resolvedBackdropURL {
-                    // Check cache synchronously so the image is visible on the very first frame.
-                    // This avoids any placeholder flash during the zoom transition.
-                    if let cached = ImageCache.shared.image(for: url) {
-                      Image(uiImage: cached)
-                        .resizable()
-                        .aspectRatio(contentMode: .fill)
-                        .frame(width: geometry.size.width, height: backdropHeight + cornerRadius)
-                        .clipped()
-                    } else {
-                      // Fallback: image not in cache yet, load async
-                      CachedAsyncImage(url: url, priority: .high, animated: false) { image in
-                        image
-                          .resizable()
-                          .aspectRatio(contentMode: .fill)
-                      } placeholder: {
-                        Rectangle()
-                          .fill(Color.appBorderAdaptive)
-                      }
-                      .frame(width: geometry.size.width, height: backdropHeight + cornerRadius)
-                      .clipped()
-                    }
-                  } else {
-                    Rectangle()
-                      .fill(Color.appBorderAdaptive)
-                      .frame(height: backdropHeight + cornerRadius)
-                  }
-
-                  // Image counter
-                  if !backdropImages.isEmpty {
-                    Text("\(currentBackdropIndex + 1)/\(min(backdropImages.count, 10))")
-                      .font(.caption.weight(.semibold))
-                      .foregroundColor(.white)
-                      .padding(.horizontal, 10)
-                      .padding(.vertical, 6)
-                      .background(Color.black.opacity(0.6))
-                      .clipShape(RoundedRectangle(cornerRadius: 6))
-                      .padding(.trailing, 16)
-                      .padding(.bottom, cornerRadius + 12)
-                  }
-                }
-
-                // MARK: Content Card (rounded, overlaps backdrop)
-                ZStack(alignment: .topLeading) {
-                  // Background layer (always behind poster)
-                  Color.appBackgroundAdaptive
-                    .clipShape(
-                      RoundedCorner(radius: cornerRadius, corners: [.topLeft, .topRight])
-                    )
-
-                  // Content layer (above poster when collection is expanded)
-                  VStack(alignment: .leading, spacing: 0) {
-                    Spacer()
-                      .frame(height: 110)
-
-                    if let details {
-                      detailsContent(details)
-                        .transition(.opacity.animation(.easeOut(duration: 0.2)))
-                    } else {
-                      loadingContentSkeleton()
-                        .transition(.opacity.animation(.easeOut(duration: 0.15)))
-                    }
-                  }
-                  .zIndex(collectionAbovePoster ? 2 : 0)
-
-                  // Poster and Info (always zIndex 1)
-                  Group {
-                    if let details {
-                      posterAndInfo(details)
-                        .transition(.opacity.animation(.easeOut(duration: 0.2)))
-                    } else {
-                      posterAndInfoSkeleton()
-                        .transition(.opacity.animation(.easeOut(duration: 0.15)))
-                    }
-                  }
-                  .zIndex(1)
-                }
-                .offset(y: -cornerRadius)
-              }
-            }
-            .ignoresSafeArea(edges: .top)
-            .scrollClipDisabled(isCollectionExpanded)
-            .scrollDisabled(isCollectionExpanded)
-            .onChange(of: isCollectionExpanded) { _, expanded in
-              if expanded {
-                collectionAbovePoster = true
-              } else {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) {
-                  collectionAbovePoster = false
-                }
-              }
-            }
-
-            // Sticky Back + Menu Buttons (hidden when collection is expanded)
-            if !isCollectionExpanded {
-              VStack {
-                HStack {
-                  Button {
-                    dismiss()
-                  } label: {
-                    Image(systemName: "chevron.left")
-                      .font(.system(size: 18, weight: .semibold))
-                      .foregroundColor(.white)
-                      .frame(width: 40, height: 40)
-                      .background(.ultraThinMaterial)
-                      .clipShape(Circle())
-                  }
-
-                  Spacer()
-
-                  Menu {
-                    Button {
-                      if AuthService.shared.isAuthenticated {
-                        Task { await toggleFavorite() }
-                      } else {
-                        showLoginPrompt = true
-                      }
-                    } label: {
-                      Label(
-                        isFavorite ? L10n.current.favorited : L10n.current.favorite,
-                        systemImage: isFavorite ? "heart.fill" : "heart"
-                      )
-                    }
-
-                    Button {
-                      if AuthService.shared.isAuthenticated {
-                        showRecommendSheet = true
-                      } else {
-                        showLoginPrompt = true
-                      }
-                    } label: {
-                      Label(L10n.current.recommend, systemImage: "paperplane")
-                    }
-                  } label: {
-                    Image(systemName: "ellipsis")
-                      .font(.system(size: 18, weight: .semibold))
-                      .foregroundColor(.white)
-                      .frame(width: 40, height: 40)
-                      .background(.ultraThinMaterial)
-                      .clipShape(Circle())
-                  }
-                }
-                .padding(.horizontal, 24)
-                Spacer()
-              }
-              .padding(.top, 16)
-            }
-
-          }
-        }
-      }
-
-    }
-    .navigationBarBackButtonHidden(true)
-    .toolbar(.hidden, for: .navigationBar)
-    .background { ForceHideNavigationBar() }
+    DetailScaffold(
+      title: title,
+      isCovered: isCollectionExpanded,
+      hero: { height in hero(height: height) },
+      content: { proxy in content(proxy) },
+      trailing: { topBarActions },
+      actions: { fixedActions }
+    )
     .preferredColorScheme(themeManager.current.colorScheme)
     .sheet(isPresented: $showReviewSheet) {
       ReviewSheet(
@@ -296,6 +126,22 @@ struct MediaDetailView: View {
         }
       )
     }
+    .sheet(isPresented: $showStatusSheet) {
+      StatusSheet(
+        mediaId: mediaId,
+        mediaType: mediaType,
+        currentStatus: userItem?.statusEnum,
+        currentItemId: userItem?.id,
+        watchEntries: userItem?.watchEntries ?? [],
+        onStatusChanged: { newStatus, _ in
+          if newStatus != nil {
+            Task { await loadUserItem() }
+          } else {
+            userItem = nil
+          }
+        }
+      )
+    }
     .sheet(isPresented: $showRecommendSheet) {
       RecommendSheet(
         mediaId: mediaId,
@@ -310,19 +156,25 @@ struct MediaDetailView: View {
     .loginPrompt(isPresented: $showLoginPrompt) {
       // User logged in - reload user-specific data
       Task {
-        isLoadingUserReview = true
-        isLoadingUserItem = true
         await loadUserReview()
+        await loadUserItem()
+        await loadFavoriteStatus()
+        await loadNextEpisode()
+      }
+    }
+    .onReceive(NotificationCenter.default.publisher(for: .watchedEpisodesChanged)) { note in
+      guard mediaType != "movie", note.object as? Int == mediaId, !isSavingNext else { return }
+      Task {
+        await loadNextEpisode()
+        // The first episode watched also starts the series.
         await loadUserItem()
       }
     }
+    .onReceive(NotificationCenter.default.publisher(for: .languageChanged)) { _ in
+      strings = L10n.current
+    }
     .onAppear { restoreFromCache() }
     .task {
-      if AuthService.shared.isAuthenticated {
-        isLoadingUserReview = true
-        isLoadingUserItem = true
-      }
-
       await loadDetails()
 
       await withTaskGroup(of: Void.self) { group in
@@ -332,6 +184,7 @@ struct MediaDetailView: View {
           group.addTask { await loadUserReview() }
           group.addTask { await loadUserItem() }
           group.addTask { await loadFavoriteStatus() }
+          group.addTask { await loadNextEpisode() }
         }
       }
 
@@ -339,80 +192,242 @@ struct MediaDetailView: View {
     }
   }
 
-  // MARK: - Content Subviews
+  // MARK: - Hero
 
   @ViewBuilder
-  private func detailsContent(_ details: MovieDetails) -> some View {
-    MediaDetailViewActions(
-      mediaId: mediaId,
-      mediaType: mediaType,
-      userReview: userReview,
-      userItem: userItem,
-      isLoadingReview: isLoadingUserReview,
-      isLoadingStatus: isLoadingUserItem,
-      onReviewTapped: {
-        if AuthService.shared.isAuthenticated {
-          showReviewSheet = true
-        } else {
-          showLoginPrompt = true
-        }
-      },
-      onStatusChanged: { newItem in
-        userItem = newItem
-      },
-      onLoginRequired: {
-        showLoginPrompt = true
+  private func hero(height: CGFloat) -> some View {
+    if backdropImages.isEmpty {
+      DetailHeroImage(
+        url: heroURL, posterURL: initialPosterURL, previewURL: initialPreviewURL)
+    } else {
+      NavigationLink {
+        MediaImagesView(mediaId: mediaId, mediaType: mediaType)
+      } label: {
+        CarouselBackdropView(
+          images: backdropImages,
+          height: height,
+          currentIndex: $currentBackdropIndex
+        )
       }
-    )
-    .padding(.top, 16)
+      .buttonStyle(.plain)
+      .overlay(alignment: .bottomTrailing) {
+        Text("\(currentBackdropIndex + 1)/\(min(backdropImages.count, 10))")
+          .font(.app(.caption, .medium).monospacedDigit())
+          .foregroundColor(.white)
+          .padding(.horizontal, 10)
+          .padding(.vertical, 6)
+          .background(Color.black.opacity(0.5))
+          .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.badge))
+          .padding(.trailing, 16)
+          .padding(.bottom, DetailMetrics.cardRadius + 12)
+          .allowsHitTesting(false)
+      }
+      .transition(.opacity)
+    }
+  }
+
+  // MARK: - Top bar
+
+  @ViewBuilder
+  private var topBarActions: some View {
+    HStack(spacing: 4) {
+      Button {
+        requireLogin { showRecommendSheet = true }
+      } label: {
+        DetailBarIcon(systemName: "paperplane")
+      }
+      .accessibilityLabel(strings.recommend)
+
+      Button {
+        requireLogin { Task { await toggleFavorite() } }
+      } label: {
+        DetailBarIcon(
+          systemName: isFavorite ? "heart.fill" : "heart",
+          tint: isFavorite ? .red : .appForegroundAdaptive
+        )
+      }
+      .disabled(isTogglingFavorite)
+      .accessibilityLabel(isFavorite ? strings.favorited : strings.favorite)
+    }
+    .buttonStyle(DetailPressStyle(scale: 0.9))
+  }
+
+  // MARK: - Fixed actions
+
+  @ViewBuilder
+  private var fixedActions: some View {
+    let status = userItem?.statusEnum
+    // One action leads at a time: add it first, rate it after watching.
+    let canRate = status != nil && status != .watchlist
+
+    DetailActionButton(
+      title: status?.choiceName(strings: strings) ?? strings.updateStatus,
+      icon: status?.icon ?? "plus",
+      iconColor: status?.tint,
+      isProminent: status == nil && userReview == nil && !isLoadingUserItem,
+      isLoading: isLoadingUserItem
+    ) {
+      requireLogin { showStatusSheet = true }
+    }
+
+    DetailActionButton(
+      title: userReview.map { "\(strings.reviewed)\u{2002}·\u{2002}\(DetailFormat.rating($0.rating))" }
+        ?? strings.review,
+      icon: userReview == nil ? "star" : "star.fill",
+      iconColor: userReview == nil ? nil : .appStarYellow,
+      isProminent: canRate && userReview == nil && !isLoadingUserReview,
+      isLoading: isLoadingUserReview
+    ) {
+      requireLogin { showReviewSheet = true }
+    }
+  }
+
+  private func requireLogin(_ action: () -> Void) {
+    if AuthService.shared.isAuthenticated {
+      action()
+    } else {
+      showLoginPrompt = true
+    }
+  }
+
+  // MARK: - Content
+
+  @ViewBuilder
+  private func content(_ proxy: ScrollViewProxy) -> some View {
+    DetailHeader(title: title, lines: metaLines) {
+      ratings {
+        withAnimation(.spring(response: 0.55, dampingFraction: 0.9)) {
+          // Leaves room for the top bar.
+          proxy.scrollTo(reviewsAnchor, anchor: UnitPoint(x: 0.5, y: 0.16))
+        }
+      }
+    }
+
+    if let details {
+      sections(details)
+    } else {
+      overviewSkeleton
+        // Leaves at once, so it never shows behind the incoming text.
+        .transition(.identity)
+    }
+  }
+
+  private var metaLines: [String] {
+    guard let details else { return [] }
+    var facts: [String] = []
+    if let year = details.year { facts.append(year) }
+    if mediaType == "movie" {
+      if let runtime = DetailFormat.runtime(details.runtime) { facts.append(runtime) }
+    } else if details.displaySeasons.count > 1 {
+      facts.append("\(details.displaySeasons.count) \(strings.tabSeasons.lowercased())")
+    }
+    let genres = (details.genres ?? []).prefix(3).map(\.name)
+    return [facts.joined(separator: "\u{2002}·\u{2002}"), genres.joined(separator: ", ")].filter { !$0.isEmpty }
+  }
+
+  @ViewBuilder
+  private func ratings(onReviewsTapped: @escaping () -> Void) -> some View {
+    HStack(spacing: 16) {
+      if let reviewSummary {
+        Button(action: onReviewsTapped) {
+          HStack(spacing: 5) {
+            Image(systemName: "star.fill")
+              .font(.system(size: 13))
+              .foregroundColor(.appStarYellow)
+            Text(DetailFormat.rating(reviewSummary.average))
+              .fontWeight(.medium)
+            Text(reviewSummary.label)
+              .underline()
+          }
+          .frame(height: 32)
+          .contentShape(Rectangle())
+        }
+        .buttonStyle(DetailPressStyle())
+      }
+
+      if let rating = details?.voteAverage, rating > 0 {
+        HStack(spacing: 5) {
+          Image("tmdb-logo")
+            .resizable()
+            .aspectRatio(contentMode: .fit)
+            .frame(height: 9)
+          Text(DetailFormat.rating(rating))
+            .fontWeight(.medium)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("TMDB \(DetailFormat.rating(rating))")
+      }
+    }
+    .font(.app(.subheadline))
+    .foregroundColor(.appForegroundAdaptive)
+    .frame(height: 32)
+    // Both scores appear together, already in place.
+    .opacity(hasLoadedReviews ? 1 : 0)
+  }
+
+  @ViewBuilder
+  private func sections(_ details: MovieDetails) -> some View {
+    let isSeries = mediaType != "movie"
 
     if let overview = details.overview, !overview.isEmpty {
-      Text(overview)
-        .font(.subheadline)
-        .foregroundColor(.appMutedForegroundAdaptive)
-        .lineSpacing(6)
-        .padding(.horizontal, 24)
-        .padding(.top, 20)
+      DetailDivider()
+      DetailOverview(text: overview)
     }
 
-    // Rating + Genres Badges
-    ScrollView(.horizontal, showsIndicators: false) {
-      HStack(spacing: 8) {
-        // Genre Badges
-        if let genres = details.genres {
-          ForEach(genres) { genre in
-            BadgeView(text: genre.name)
-          }
-        }
-
-        // TMDB Rating Badge
-        if let rating = details.voteAverage, rating > 0 {
-          TMDBRatingBadge(rating: rating)
-        }
-      }
-      .padding(.horizontal, 24)
+    if isSeries, case .next = nextEpisode {
+      DetailDivider()
+      NextEpisodeSection(
+        seriesId: mediaId,
+        seasons: details.displaySeasons,
+        backdropURL: heroURL,
+        state: nextEpisode,
+        isJustWatched: isNextJustWatched,
+        onMarkWatched: markNextEpisode
+      )
     }
-    .scrollClipDisabled()
-    .padding(.top, 16)
 
-    // Collection Section (expandable card)
-    if let collection = collection {
+    if isSeries && !details.displaySeasons.isEmpty {
+      DetailDivider()
+      SeasonsSection(
+        seasons: details.displaySeasons,
+        seriesId: mediaId,
+        seriesName: details.displayTitle,
+        backdropURL: heroURL
+      )
+    }
+
+    if hasWhereToWatch {
+      DetailDivider()
+      WhereToWatchSection(
+        mediaId: mediaId,
+        mediaType: mediaType,
+        onContentLoaded: { hasWhereToWatch = $0 }
+      )
+    }
+
+    if hasCast {
+      DetailDivider()
+      CastSection(
+        mediaId: mediaId,
+        mediaType: mediaType,
+        onContentLoaded: { hasCast = $0 }
+      )
+    }
+
+    if let collection {
+      DetailDivider()
       MovieCollectionSection(
         collection: collection,
         isExpanded: $isCollectionExpanded
       )
       .frame(height: 260, alignment: .top)
       .zIndex(1)
-      .padding(.top, 24)
     }
 
-    Rectangle()
-      .fill(Color.appBorderAdaptive.opacity(0.5))
-      .frame(height: 1)
-      .padding(.horizontal, 24)
-      .padding(.vertical, 24)
-
-    // Review Section
+    if hasReviews {
+      DetailDivider()
+    }
+    // Stays mounted without reviews so it can react to the first one.
     ReviewSectionView(
       mediaId: mediaId,
       mediaType: mediaType,
@@ -420,205 +435,37 @@ struct MediaDetailView: View {
       mediaTitle: details.displayTitle,
       mediaPosterPath: details.posterPath,
       mediaYear: details.year,
-      onEmptyStateTapped: {
-        if AuthService.shared.isAuthenticated {
-          showReviewSheet = true
-        } else {
-          showLoginPrompt = true
+      onSummaryLoaded: { summary in
+        withAnimation(.easeOut(duration: 0.25)) {
+          reviewSummary = summary
+          hasReviews = summary != nil
+          hasLoadedReviews = true
         }
-      },
-      onContentLoaded: { hasContent in
-        hasReviews = hasContent
       }
     )
+    .id(reviewsAnchor)
 
-    // Divider after reviews
-    if hasReviews && (hasWhereToWatch || hasSeasons || hasRecommendations || hasCast) {
-      Rectangle()
-        .fill(Color.appBorderAdaptive.opacity(0.5))
-        .frame(height: 1)
-        .padding(.horizontal, 24)
-        .padding(.vertical, 24)
-    }
-
-    // Where to Watch Section
-    WhereToWatchSection(
-      mediaId: mediaId,
-      mediaType: mediaType,
-      onContentLoaded: { hasContent in
-        hasWhereToWatch = hasContent
-      }
-    )
-
-    // Divider after where to watch
-    if hasWhereToWatch && (hasSeasons || hasRecommendations || hasCast) {
-      Rectangle()
-        .fill(Color.appBorderAdaptive.opacity(0.5))
-        .frame(height: 1)
-        .padding(.horizontal, 24)
-        .padding(.vertical, 24)
-    }
-
-    // Seasons Section (only for TV series)
-    if mediaType != "movie" {
-      SeasonsSection(
-        seasons: details.displaySeasons,
-        seriesId: mediaId,
-        seriesName: details.displayTitle,
-        onContentLoaded: { hasContent in
-          hasSeasons = hasContent
-        }
+    if hasRecommendations {
+      DetailDivider()
+      RelatedSection(
+        mediaId: mediaId,
+        mediaType: mediaType,
+        onContentLoaded: { hasRecommendations = $0 }
       )
     }
-
-    // Divider after seasons
-    if hasSeasons && (hasRecommendations || hasCast) {
-      Rectangle()
-        .fill(Color.appBorderAdaptive.opacity(0.5))
-        .frame(height: 1)
-        .padding(.horizontal, 24)
-        .padding(.vertical, 24)
-    }
-
-    // Recommendations Section
-    RelatedSection(
-      mediaId: mediaId,
-      mediaType: mediaType,
-      onContentLoaded: { hasContent in
-        hasRecommendations = hasContent
-      }
-    )
-
-    // Divider after recommendations
-    if hasRecommendations && hasCast {
-      Rectangle()
-        .fill(Color.appBorderAdaptive.opacity(0.5))
-        .frame(height: 1)
-        .padding(.horizontal, 24)
-        .padding(.vertical, 24)
-    }
-
-    // Cast Section
-    CastSection(
-      mediaId: mediaId,
-      mediaType: mediaType,
-      onContentLoaded: { hasContent in
-        hasCast = hasContent
-      }
-    )
-
-    Spacer()
-      .frame(height: 80)
   }
 
-  @ViewBuilder
-  private func loadingContentSkeleton() -> some View {
-    ScrollView(.horizontal, showsIndicators: false) {
-      HStack(spacing: 10) {
-        RoundedRectangle(cornerRadius: 10)
-          .fill(Color.appBorderAdaptive.opacity(0.5))
-          .frame(width: 90, height: 34)
-        RoundedRectangle(cornerRadius: 10)
-          .fill(Color.appBorderAdaptive.opacity(0.5))
-          .frame(width: 120, height: 34)
-      }
-      .padding(.horizontal, 24)
-    }
-    .scrollClipDisabled()
-    .padding(.top, 16)
-
-    VStack(alignment: .leading, spacing: 8) {
-      RoundedRectangle(cornerRadius: 4)
-        .fill(Color.appBorderAdaptive.opacity(0.5))
-        .frame(height: 14)
-      RoundedRectangle(cornerRadius: 4)
-        .fill(Color.appBorderAdaptive.opacity(0.5))
-        .frame(height: 14)
-      RoundedRectangle(cornerRadius: 4)
-        .fill(Color.appBorderAdaptive.opacity(0.5))
-        .frame(width: 200, height: 14)
-    }
-    .padding(.horizontal, 24)
-    .padding(.top, 20)
-
-    ScrollView(.horizontal, showsIndicators: false) {
-      HStack(spacing: 8) {
-        ForEach(0..<4, id: \.self) { _ in
-          RoundedRectangle(cornerRadius: 8)
-            .fill(Color.appBorderAdaptive.opacity(0.5))
-            .frame(width: 70, height: 28)
-        }
-      }
-      .padding(.horizontal, 24)
-    }
-    .scrollClipDisabled()
-    .padding(.top, 16)
-
-    Spacer()
-      .frame(height: 80)
-  }
-
-  @ViewBuilder
-  private func posterAndInfo(_ details: MovieDetails) -> some View {
-    HStack(alignment: .bottom, spacing: 16) {
-      CachedAsyncImage(
-        url: details.posterURL,
-        priority: .high
-      ) { image in
-        image
-          .resizable()
-          .aspectRatio(contentMode: .fill)
-      } placeholder: {
-        RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.poster)
+  private var overviewSkeleton: some View {
+    VStack(alignment: .leading, spacing: 10) {
+      ForEach(0..<4, id: \.self) { index in
+        RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.badge)
           .fill(Color.appBorderAdaptive)
+          .frame(maxWidth: index == 3 ? 200 : .infinity)
+          .frame(height: 16)
       }
-      .frame(width: 120, height: 180)
-      .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.poster))
-      .posterBorder()
-      .posterShadow()
-
-      VStack(alignment: .leading, spacing: 4) {
-        if let releaseDate = details.formattedReleaseDate(
-          locale: Language.current.rawValue)
-        {
-          Text(releaseDate)
-            .font(.caption)
-            .foregroundColor(.appMutedForegroundAdaptive)
-        }
-
-        Text(details.displayTitle)
-          .font(.headline)
-          .foregroundColor(.appForegroundAdaptive)
-      }
-      .padding(.bottom, 8)
-
-      Spacer()
     }
-    .padding(.horizontal, 24)
-    .offset(y: -70)
-  }
-
-  @ViewBuilder
-  private func posterAndInfoSkeleton() -> some View {
-    HStack(alignment: .bottom, spacing: 16) {
-      RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.poster)
-        .fill(Color.appBorderAdaptive.opacity(0.5))
-        .frame(width: 120, height: 180)
-
-      VStack(alignment: .leading, spacing: 8) {
-        RoundedRectangle(cornerRadius: 4)
-          .fill(Color.appBorderAdaptive.opacity(0.5))
-          .frame(width: 80, height: 12)
-        RoundedRectangle(cornerRadius: 4)
-          .fill(Color.appBorderAdaptive.opacity(0.5))
-          .frame(width: 150, height: 18)
-      }
-      .padding(.bottom, 8)
-
-      Spacer()
-    }
-    .padding(.horizontal, 24)
-    .offset(y: -70)
+    .padding(.horizontal, DetailMetrics.horizontalPadding)
+    .padding(.vertical, DetailMetrics.sectionSpacing * 2)
   }
 
   // MARK: - Favorite
@@ -663,7 +510,7 @@ struct MediaDetailView: View {
 
   private func restoreFromCache() {
     if let cached = detailCache.get(mediaId: mediaId, mediaType: mediaType) {
-      if let d = cached.details { details = d; isLoading = false }
+      if let d = cached.details { details = d }
       if !cached.images.isEmpty { backdropImages = cached.images }
       if let c = cached.collection { collection = c }
     }
@@ -683,13 +530,7 @@ struct MediaDetailView: View {
 
   private func loadDetails() async {
     // Skip if already loaded
-    guard details == nil else {
-      isLoading = false
-      return
-    }
-
-    isLoading = true
-    defer { isLoading = false }
+    guard details == nil else { return }
 
     do {
       var loaded: MovieDetails?
@@ -722,7 +563,7 @@ struct MediaDetailView: View {
   }
 
   private func loadUserReview() async {
-    isLoadingUserReview = true
+    isLoadingUserReview = userReview == nil
     defer { isLoadingUserReview = false }
 
     do {
@@ -736,7 +577,7 @@ struct MediaDetailView: View {
   }
 
   private func loadUserItem() async {
-    isLoadingUserItem = true
+    isLoadingUserItem = userItem == nil
     defer { isLoadingUserItem = false }
 
     do {
@@ -746,6 +587,56 @@ struct MediaDetailView: View {
       )
     } catch {
       userItem = nil
+    }
+  }
+
+  private func loadNextEpisode() async {
+    guard mediaType != "movie", AuthService.shared.isAuthenticated,
+      let seasons = details?.displaySeasons, !seasons.isEmpty,
+      let loaded = try? await NextEpisodeService.shared.load(seriesId: mediaId, seasons: seasons),
+      loaded != nextEpisode
+    else { return }
+    withAnimation(.soft) {
+      nextEpisode = loaded
+      isNextJustWatched = false
+    }
+  }
+
+  private func markNextEpisode(_ next: NextEpisode) {
+    guard !isSavingNext else { return }
+    isSavingNext = true
+    isNextJustWatched = true
+    Haptics.impact(.medium)
+
+    Task {
+      do {
+        async let pause: () = Task.sleep(for: .milliseconds(550))
+        let saved = try await UserEpisodeService.shared.markAsWatched(
+          tmdbId: mediaId, episodes: [next.episode])
+        // Long enough to see the check before the next episode comes in.
+        try? await pause
+        isSavingNext = false
+        await loadNextEpisode()
+        await loadUserItem()
+
+        ToastCenter.shared.show(
+          strings.episodeWatchedToast.replacingOccurrences(of: "%@", with: next.episode.code),
+          actionTitle: strings.undo
+        ) {
+          Task {
+            do {
+              try await UserEpisodeService.shared.unmarkAsWatched(
+                ids: saved.map(\.id), tmdbId: mediaId)
+            } catch {
+              ToastCenter.shared.showError()
+            }
+          }
+        }
+      } catch {
+        isSavingNext = false
+        isNextJustWatched = false
+        ToastCenter.shared.showError()
+      }
     }
   }
 
@@ -818,7 +709,7 @@ struct TMDBRatingBadge: View {
         .frame(height: 10)
 
       Text(formattedRating)
-        .font(.caption)
+        .font(.app(.caption))
         .foregroundColor(.appForegroundAdaptive)
     }
     .padding(.horizontal, 10)
@@ -834,7 +725,7 @@ struct BadgeView: View {
 
   var body: some View {
     Text(text)
-      .font(.caption)
+      .font(.app(.caption))
       .foregroundColor(.appForegroundAdaptive)
       .padding(.horizontal, 10)
       .padding(.vertical, 6)
@@ -855,127 +746,5 @@ struct RoundedCorner: Shape {
       cornerRadii: CGSize(width: radius, height: radius)
     )
     return Path(path.cgPath)
-  }
-}
-
-// MARK: - Media Detail Skeleton View
-struct MediaDetailSkeletonView: View {
-  let cornerRadius: CGFloat
-  
-  var body: some View {
-    GeometryReader { geometry in
-      let backdropHeight = geometry.size.height * 0.45
-      
-      ZStack(alignment: .topLeading) {
-        ScrollView(showsIndicators: false) {
-          VStack(alignment: .leading, spacing: 0) {
-            // Backdrop Skeleton
-            Rectangle()
-              .fill(Color.appBorderAdaptive.opacity(0.5))
-              .frame(height: backdropHeight + cornerRadius)
-            
-            // Content Card Skeleton
-            ZStack(alignment: .topLeading) {
-              VStack(alignment: .leading, spacing: 0) {
-                // Spacer for poster overlap area
-                Spacer()
-                  .frame(height: 110)
-                
-                // Action Buttons Skeleton
-                ScrollView(.horizontal, showsIndicators: false) {
-                  HStack(spacing: 10) {
-                    RoundedRectangle(cornerRadius: 10)
-                      .fill(Color.appBorderAdaptive.opacity(0.5))
-                      .frame(width: 90, height: 34)
-                    
-                    RoundedRectangle(cornerRadius: 10)
-                      .fill(Color.appBorderAdaptive.opacity(0.5))
-                      .frame(width: 120, height: 34)
-                  }
-                  .padding(.horizontal, 24)
-                }
-                .scrollClipDisabled()
-                .padding(.top, 16)
-                
-                // Overview Skeleton
-                VStack(alignment: .leading, spacing: 8) {
-                  RoundedRectangle(cornerRadius: 4)
-                    .fill(Color.appBorderAdaptive.opacity(0.5))
-                    .frame(height: 14)
-                  
-                  RoundedRectangle(cornerRadius: 4)
-                    .fill(Color.appBorderAdaptive.opacity(0.5))
-                    .frame(height: 14)
-                  
-                  RoundedRectangle(cornerRadius: 4)
-                    .fill(Color.appBorderAdaptive.opacity(0.5))
-                    .frame(width: 200, height: 14)
-                }
-                .padding(.horizontal, 24)
-                .padding(.top, 20)
-                
-                // Genres Skeleton
-                ScrollView(.horizontal, showsIndicators: false) {
-                  HStack(spacing: 8) {
-                    ForEach(0..<4, id: \.self) { _ in
-                      RoundedRectangle(cornerRadius: 8)
-                        .fill(Color.appBorderAdaptive.opacity(0.5))
-                        .frame(width: 70, height: 28)
-                    }
-                  }
-                  .padding(.horizontal, 24)
-                }
-                .scrollClipDisabled()
-                .padding(.top, 16)
-                
-                Spacer()
-                  .frame(height: 80)
-              }
-              .background(Color.appBackgroundAdaptive)
-              .clipShape(
-                RoundedCorner(radius: cornerRadius, corners: [.topLeft, .topRight])
-              )
-              
-              // Poster and Info Skeleton
-              HStack(alignment: .bottom, spacing: 16) {
-                // Poster Skeleton
-                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.poster)
-                  .fill(Color.appBorderAdaptive.opacity(0.5))
-                  .frame(width: 120, height: 180)
-                
-                // Info Skeleton
-                VStack(alignment: .leading, spacing: 8) {
-                  RoundedRectangle(cornerRadius: 4)
-                    .fill(Color.appBorderAdaptive.opacity(0.5))
-                    .frame(width: 80, height: 12)
-                  
-                  RoundedRectangle(cornerRadius: 4)
-                    .fill(Color.appBorderAdaptive.opacity(0.5))
-                    .frame(width: 150, height: 18)
-                }
-                .padding(.bottom, 8)
-                
-                Spacer()
-              }
-              .padding(.horizontal, 24)
-              .offset(y: -70)
-            }
-            .offset(y: -cornerRadius)
-          }
-        }
-        .ignoresSafeArea(edges: .top)
-        
-        // Back Button Skeleton
-        VStack {
-          Circle()
-            .fill(Color.appBorderAdaptive.opacity(0.3))
-            .frame(width: 40, height: 40)
-            .padding(.leading, 24)
-          Spacer()
-        }
-        .padding(.top, 8)
-        .safeAreaPadding(.top)
-      }
-    }
   }
 }

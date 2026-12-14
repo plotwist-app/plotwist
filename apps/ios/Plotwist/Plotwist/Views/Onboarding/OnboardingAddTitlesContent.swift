@@ -52,12 +52,12 @@ struct OnboardingAddTitlesContent: View {
         // Header
         VStack(spacing: 8) {
           Text(strings.onboardingDiscoverTitle)
-            .font(.system(size: 24, weight: .bold))
+            .font(.app(size: 24, weight: .medium))
             .foregroundColor(.appForegroundAdaptive)
             .multilineTextAlignment(.center)
           
           Text(strings.onboardingDiscoverSubtitle)
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundColor(.appMutedForegroundAdaptive)
             .multilineTextAlignment(.center)
         }
@@ -125,7 +125,7 @@ struct OnboardingAddTitlesContent: View {
               .font(.system(size: 48))
               .foregroundColor(.green)
             Text(strings.onboardingNoMoreItems)
-              .font(.headline)
+              .font(.app(.headline, .medium))
               .foregroundColor(.appForegroundAdaptive)
           }
           Spacer()
@@ -140,7 +140,7 @@ struct OnboardingAddTitlesContent: View {
           }
         }) {
           Text(canComplete ? strings.onboardingContinueToApp : progressText)
-            .font(.system(size: 16, weight: .semibold))
+            .font(.app(size: 16, weight: .medium))
             .foregroundColor(canComplete ? .appBackgroundAdaptive : .appMutedForegroundAdaptive)
             .frame(maxWidth: .infinity)
             .frame(height: 52)
@@ -311,7 +311,7 @@ struct OnboardingAddTitlesContent: View {
       Text(text)
         .foregroundColor(.white)
     }
-    .font(.headline)
+    .font(.app(.headline, .medium))
     .padding(.horizontal, 16)
     .padding(.vertical, 8)
     .background(Color.black)
@@ -391,7 +391,7 @@ struct OnboardingAddTitlesContent: View {
             .foregroundColor(.green)
           
           Text(strings.onboardingAlreadyWatched)
-            .font(.footnote.weight(.medium))
+            .font(.app(.footnote, .medium))
             .foregroundColor(.appForegroundAdaptive)
             .lineLimit(1)
         }
@@ -413,7 +413,7 @@ struct OnboardingAddTitlesContent: View {
             .foregroundColor(.orange)
           
           Text(strings.onboardingWantToWatch)
-            .font(.footnote.weight(.medium))
+            .font(.app(.footnote, .medium))
             .foregroundColor(.appForegroundAdaptive)
             .lineLimit(1)
         }
@@ -435,7 +435,7 @@ struct OnboardingAddTitlesContent: View {
             .foregroundColor(.blue)
           
           Text(strings.onboardingWatching)
-            .font(.footnote.weight(.medium))
+            .font(.app(.footnote, .medium))
             .foregroundColor(.appForegroundAdaptive)
             .lineLimit(1)
         }
@@ -457,7 +457,7 @@ struct OnboardingAddTitlesContent: View {
             .foregroundColor(.red)
           
           Text(strings.onboardingNotInterested)
-            .font(.footnote.weight(.medium))
+            .font(.app(.footnote, .medium))
             .foregroundColor(.appForegroundAdaptive)
             .lineLimit(1)
         }
@@ -832,7 +832,7 @@ private struct CardPreviewContent: View {
         
         VStack(alignment: .leading, spacing: 4) {
           Text(item.displayTitle)
-            .font(.headline)
+            .font(.app(.headline, .medium))
             .foregroundColor(.appForegroundAdaptive)
             .lineLimit(2)
           
@@ -864,15 +864,14 @@ private struct CardPreviewContent: View {
         // Overview
         if let overview = item.overview, !overview.isEmpty {
           Text(overview)
-            .font(.footnote)
+            .font(.app(.footnote))
             .foregroundColor(.appMutedForegroundAdaptive)
             .lineSpacing(3)
         }
         
         // Credits
         if details?.director != nil || details?.topCast.isEmpty == false {
-          Divider()
-            .foregroundColor(.appBorderAdaptive)
+          Hairline()
           creditsSection
         }
       }
@@ -889,23 +888,23 @@ private struct CardPreviewContent: View {
     HStack(spacing: 5) {
       if let year = item.year {
         Text(year)
-          .font(.caption)
+          .font(.app(.caption))
           .foregroundColor(.appMutedForegroundAdaptive)
       }
       
       if let runtime = details?.formattedRuntime {
         Text("·")
-          .font(.caption)
+          .font(.app(.caption))
           .foregroundColor(.appMutedForegroundAdaptive)
         Text(runtime)
-          .font(.caption)
+          .font(.app(.caption))
           .foregroundColor(.appMutedForegroundAdaptive)
       } else if let seasons = details?.numberOfSeasons, seasons > 0 {
         Text("·")
-          .font(.caption)
+          .font(.app(.caption))
           .foregroundColor(.appMutedForegroundAdaptive)
         Text(seasons == 1 ? "1 season" : "\(seasons) seasons")
-          .font(.caption)
+          .font(.app(.caption))
           .foregroundColor(.appMutedForegroundAdaptive)
       }
     }
@@ -931,11 +930,11 @@ private struct CardPreviewContent: View {
   private func creditLine(label: String, value: String) -> some View {
     HStack(alignment: .top, spacing: 6) {
       Text(label)
-        .font(.caption2.weight(.semibold))
+        .font(.app(.caption2, .medium))
         .foregroundColor(.appMutedForegroundAdaptive)
         .frame(width: 50, alignment: .leading)
       Text(value)
-        .font(.caption2)
+        .font(.app(.caption2))
         .foregroundColor(.appMutedForegroundAdaptive.opacity(0.8))
         .lineLimit(2)
     }

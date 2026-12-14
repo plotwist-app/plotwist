@@ -34,12 +34,12 @@ struct ProStatsCountriesCard: View {
         ForEach(top) { country in
           HStack(spacing: 10) {
             Text(flagEmoji(for: country.name))
-              .font(.system(size: 26))
+              .font(.app(size: 26))
               .frame(width: 34)
 
             VStack(alignment: .leading, spacing: 4) {
               Text(country.name)
-                .font(.system(size: 13, weight: .semibold))
+                .font(.app(size: 13, weight: .medium))
                 .foregroundColor(.appForegroundAdaptive)
                 .lineLimit(1)
 
@@ -55,7 +55,7 @@ struct ProStatsCountriesCard: View {
             Spacer()
 
             Text("\(country.count)")
-              .font(.system(size: 12, weight: .medium, design: .rounded))
+              .font(.app(size: 12, weight: .medium))
               .foregroundColor(.appMutedForegroundAdaptive)
           }
         }

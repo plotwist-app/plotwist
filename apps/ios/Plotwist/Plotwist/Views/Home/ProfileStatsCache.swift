@@ -5,6 +5,7 @@
 
 import Foundation
 
+@MainActor
 class ProfileStatsCache {
   static let shared = ProfileStatsCache()
   private init() {}

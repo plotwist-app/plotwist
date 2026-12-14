@@ -29,28 +29,16 @@ struct FollowButton: View {
     Button {
       Task { await toggleFollow() }
     } label: {
-      HStack(spacing: 6) {
-        if isLoading || isProcessing {
-          ProgressView()
-            .progressViewStyle(CircularProgressViewStyle())
-            .scaleEffect(0.7)
-            .frame(width: 13, height: 13)
-        } else {
-          Image(systemName: isFollowing ? "person.fill.checkmark" : "person.badge.plus")
-            .font(.system(size: 13))
-            .foregroundColor(.appForegroundAdaptive)
-        }
-
-        Text(buttonLabel)
-          .font(.footnote.weight(.medium))
-          .foregroundColor(.appForegroundAdaptive)
-      }
-      .padding(.horizontal, 14)
-      .padding(.vertical, 10)
-      .background(Color.appInputFilled)
-      .cornerRadius(10)
-      .opacity(isLoading ? 0.5 : 1)
+      Text(buttonLabel)
+        .font(.app(.subheadline, .medium))
+        .foregroundColor(isFollowing ? .appForegroundAdaptive : .appBackgroundAdaptive)
+        .contentTransition(.opacity)
+        .padding(.horizontal, 28)
+        .frame(height: 44)
+        .background(isFollowing ? Color.appInputFilled : Color.appForegroundAdaptive, in: Capsule())
+        .opacity(isLoading ? 0 : 1)
     }
+    .buttonStyle(DetailPressStyle())
     .disabled(isLoading || isProcessing)
     .task { await checkFollowStatus() }
   }
@@ -81,7 +69,7 @@ struct FollowButton: View {
 
     let wasFollowing = isFollowing
 
-    withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+    withAnimation(.snap) {
       isFollowing.toggle()
       followersCount += isFollowing ? 1 : -1
     }
@@ -95,7 +83,7 @@ struct FollowButton: View {
       }
       onFollowChanged?(isFollowing)
     } catch {
-      withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+      withAnimation(.snap) {
         isFollowing = wasFollowing
         followersCount += wasFollowing ? 1 : -1
       }

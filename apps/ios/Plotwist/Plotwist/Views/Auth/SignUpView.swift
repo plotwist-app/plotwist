@@ -46,9 +46,9 @@ struct SignUpView: View {
           // Header
           VStack(spacing: 8) {
             Text(strings.startNow)
-              .font(.system(size: 24, weight: .bold))
+              .font(.app(size: 24, weight: .medium))
             Text(strings.startYourJourney)
-              .font(.subheadline)
+              .font(.app(.subheadline))
               .foregroundColor(.appMutedForegroundAdaptive)
               .multilineTextAlignment(.center)
           }
@@ -57,7 +57,7 @@ struct SignUpView: View {
             // Email Field
             VStack(alignment: .leading, spacing: 6) {
               Text(strings.emailLabel)
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
               TextField(strings.emailPlaceholder, text: $email)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
@@ -73,7 +73,7 @@ struct SignUpView: View {
             // Password Field
             VStack(alignment: .leading, spacing: 6) {
               Text(strings.passwordLabel)
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
               HStack(spacing: 8) {
                 ZStack {
                   TextField(strings.passwordPlaceholder, text: $password)
@@ -108,7 +108,7 @@ struct SignUpView: View {
 
             if let error {
               Text(error)
-                .font(.caption)
+                .font(.app(.caption))
                 .foregroundColor(.appDestructive)
             }
 
@@ -126,7 +126,7 @@ struct SignUpView: View {
           dismiss()
         } label: {
           Text("\(strings.alreadyHaveAccount) \(strings.accessNow)")
-            .font(.caption)
+            .font(.app(.caption))
             .foregroundColor(.appMutedForegroundAdaptive)
         }
         .padding(.bottom, 32)
@@ -211,10 +211,10 @@ struct UsernameSheetView: View {
         VStack(spacing: 24) {
           VStack(spacing: 8) {
             Text(strings.selectUsername)
-              .font(.system(size: 20, weight: .bold))
+              .font(.app(size: 20, weight: .medium))
               .foregroundColor(.appForegroundAdaptive)
             Text(strings.selectUsernameDescription)
-              .font(.subheadline)
+              .font(.app(.subheadline))
               .foregroundColor(.appMutedForegroundAdaptive)
               .multilineTextAlignment(.center)
           }
@@ -223,7 +223,7 @@ struct UsernameSheetView: View {
             // Name Field
             VStack(alignment: .leading, spacing: 6) {
               Text(strings.name)
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .foregroundColor(.appForegroundAdaptive)
               TextField(strings.onboardingNamePlaceholder, text: $displayName)
                 .autocorrectionDisabled()
@@ -238,7 +238,7 @@ struct UsernameSheetView: View {
             // Username Field
             VStack(alignment: .leading, spacing: 6) {
               Text(strings.username)
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .foregroundColor(.appForegroundAdaptive)
               TextField(strings.usernamePlaceholder, text: $username)
                 .textInputAutocapitalization(.never)
@@ -253,7 +253,7 @@ struct UsernameSheetView: View {
 
             if let error {
               Text(error)
-                .font(.caption)
+                .font(.app(.caption))
                 .foregroundColor(.appDestructive)
             }
 

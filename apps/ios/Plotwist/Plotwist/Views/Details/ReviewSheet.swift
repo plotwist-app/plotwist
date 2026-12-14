@@ -26,14 +26,23 @@ struct ReviewSheet: View {
   @State private var isDeleting: Bool = false
   @State private var showErrorAlert: Bool = false
   @State private var showDeleteConfirmation: Bool = false
-  @State private var errorMessage: String = ""
-  @State private var selectedDetent: PresentationDetent = .medium
+  @State private var selectedDetent: PresentationDetent
+  @State private var isSaved = false
+  /// Fixed when the sheet opens: saving gives the parent a review, and the form
+  /// must not turn into its editing version while it is leaving.
+  @State private var isEditing: Bool
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var showSuccessState: Bool = false
   @State private var showShareSheet: Bool = false
   @State private var currentUser: User?
+  @State private var restingHeight: CGFloat
   @FocusState private var isTextEditorFocused: Bool
 
-  init(mediaId: Int, mediaType: String, seasonNumber: Int? = nil, episodeNumber: Int? = nil, existingReview: Review? = nil, mediaTitle: String? = nil, mediaPosterPath: String? = nil, mediaYear: String? = nil, onSaved: (() -> Void)? = nil, onDeleted: (() -> Void)? = nil) {
+  init(
+    mediaId: Int, mediaType: String, seasonNumber: Int? = nil, episodeNumber: Int? = nil,
+    existingReview: Review? = nil, mediaTitle: String? = nil, mediaPosterPath: String? = nil,
+    mediaYear: String? = nil, onSaved: (() -> Void)? = nil, onDeleted: (() -> Void)? = nil
+  ) {
     self.mediaId = mediaId
     self.mediaType = mediaType
     self.seasonNumber = seasonNumber
@@ -44,6 +53,11 @@ struct ReviewSheet: View {
     self.mediaYear = mediaYear
     self.onSaved = onSaved
     self.onDeleted = onDeleted
+
+    _restingHeight = State(initialValue: Self.formHeight(for: existingReview))
+    _isEditing = State(initialValue: existingReview != nil)
+    _selectedDetent = State(
+      initialValue: .height(Self.formHeight(for: existingReview)))
 
     if let existingReview = existingReview {
       _rating = State(initialValue: existingReview.rating)
@@ -58,17 +72,19 @@ struct ReviewSheet: View {
         successView
       } else {
         formView
+          .transition(.opacity.animation(.easeOut(duration: 0.12)))
       }
     }
-    .presentationDetents(showSuccessState ? [.height(340)] : [.medium, .large], selection: $selectedDetent)
+    .presentationDetents(
+      showSuccessState ? [.height(256)] : [.height(restingHeight), .large],
+      selection: $selectedDetent
+    )
     .presentationBackground { Color.appSheetBackgroundAdaptive.ignoresSafeArea() }
-    .presentationDragIndicator(.hidden)
-    .presentationContentInteraction(.scrolls)
+    .presentationDragIndicator(.visible)
+    .presentationCornerRadius(32)
     .preferredColorScheme(themeManager.current.colorScheme)
-    .alert("Error", isPresented: $showErrorAlert) {
+    .alert(L10n.current.somethingWentWrong, isPresented: $showErrorAlert) {
       Button("OK", role: .cancel) {}
-    } message: {
-      Text(errorMessage)
     }
     .alert(L10n.current.deleteReview, isPresented: $showDeleteConfirmation) {
       Button(L10n.current.cancel, role: .cancel) {}
@@ -103,165 +119,202 @@ struct ReviewSheet: View {
     }
   }
 
-  private var formView: some View {
-    VStack(spacing: 16) {
-      RoundedRectangle(cornerRadius: 2.5)
-        .fill(Color.gray.opacity(0.4))
-        .frame(width: 36, height: 5)
-        .padding(.top, 8)
-
-      Text(L10n.current.whatDidYouThink)
-        .font(.title3.bold())
-        .foregroundColor(.appForegroundAdaptive)
-        .frame(maxWidth: .infinity, alignment: .center)
-
-      StarRatingView(rating: $rating, size: 36)
-        .frame(maxWidth: .infinity)
-
-      ZStack(alignment: .bottomTrailing) {
-        ZStack(alignment: .topLeading) {
-          TextEditor(text: $reviewText)
-            .frame(minHeight: 120)
-            .padding(.horizontal, 12)
-            .padding(.top, 8)
-            .padding(.bottom, 36)
-            .background(Color.appInputFilled)
-            .cornerRadius(12)
-            .foregroundColor(.appForegroundAdaptive)
-            .scrollContentBackground(.hidden)
-            .focused($isTextEditorFocused)
-
-          if reviewText.isEmpty {
-            Text(L10n.current.shareYourOpinion)
-              .foregroundColor(.appMutedForegroundAdaptive)
-              .padding(.horizontal, 16)
-              .padding(.vertical, 12)
-              .allowsHitTesting(false)
-          }
-        }
-
-        Button(action: { hasSpoilers.toggle() }) {
-          HStack(spacing: 6) {
-            Image(systemName: hasSpoilers ? "checkmark.square.fill" : "square")
-              .font(.system(size: 16))
-              .foregroundColor(hasSpoilers ? .appForegroundAdaptive : .gray)
-
-            Text(L10n.current.containSpoilers)
-              .font(.caption)
-              .foregroundColor(.appMutedForegroundAdaptive)
-          }
-          .padding(.horizontal, 12)
-          .padding(.vertical, 8)
-        }
-      }
-
-      Button(action: submitReview) {
-        Group {
-          if isLoading {
-            ProgressView()
-              .tint(.appBackgroundAdaptive)
-          } else {
-            Text(existingReview != nil ? L10n.current.editReview : L10n.current.submitReview)
-              .fontWeight(.semibold)
-          }
-        }
-        .frame(maxWidth: .infinity)
-        .frame(height: 48)
-        .background(Color.appForegroundAdaptive)
-        .foregroundColor(.appBackgroundAdaptive)
-        .clipShape(Capsule())
-      }
-      .disabled(!isFormValid || isLoading || isDeleting)
-      .opacity(!isFormValid || isLoading || isDeleting ? 0.5 : 1)
-
-      if existingReview != nil {
-        Button(action: { showDeleteConfirmation = true }) {
-          Group {
-            if isDeleting {
-              ProgressView()
-                .tint(.red)
-            } else {
-              HStack(spacing: 8) {
-                Image(systemName: "trash")
-                Text(L10n.current.deleteReview)
-                  .fontWeight(.semibold)
-              }
-            }
-          }
-          .frame(maxWidth: .infinity)
-          .frame(height: 48)
-          .foregroundColor(.red)
-        }
-        .disabled(isLoading || isDeleting)
-        .opacity(isLoading || isDeleting ? 0.5 : 1)
-      }
+  private var verdict: String {
+    let strings = L10n.current
+    switch rating {
+    case 0: return strings.whatDidYouThink
+    case ...1: return strings.verdictDisliked
+    case ...2: return strings.verdictWeak
+    case ..<3.5: return strings.verdictOk
+    case ..<4.5: return strings.verdictLiked
+    case ..<5: return strings.verdictGreat
+    default: return strings.verdictFavorite
     }
-    .padding(.horizontal, 24)
-    .padding(.bottom, 16)
+  }
+
+  private var formView: some View {
+    ScrollView {
+      VStack(spacing: 0) {
+        if let mediaTitle {
+          Text(mediaTitle)
+            .font(.app(.subheadline))
+            .foregroundColor(.appMutedForegroundAdaptive)
+            .lineLimit(1)
+            .padding(.bottom, 6)
+        }
+
+        // The word answers the finger, so the score is felt before it is read.
+        ZStack {
+          Text(verdict)
+            .screenTitleStyle()
+            .foregroundColor(.appForegroundAdaptive)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .id(verdict)
+            .transition(
+              reduceMotion
+                ? .opacity
+                : .asymmetric(
+                  insertion: .offset(y: 14).combined(with: .opacity),
+                  removal: .offset(y: -14).combined(with: .opacity)))
+        }
+        .frame(height: 42)
+        .animation(.snap, value: verdict)
+        .accessibilityAddTraits(.isHeader)
+
+        StarRatingView(rating: $rating, size: 40)
+          .padding(.top, 14)
+          .padding(.bottom, 24)
+
+        TextField(
+          "", text: $reviewText,
+          prompt: Text(L10n.current.commentIfYouWant)
+            .foregroundColor(.appMutedForegroundAdaptive),
+          axis: .vertical
+        )
+        .accessibilityLabel(L10n.current.commentIfYouWant)
+        .font(.app(.body))
+        .foregroundColor(.appForegroundAdaptive)
+        .lineLimit(3...8)
+        .lineSpacing(4)
+        .focused($isTextEditorFocused)
+        .padding(16)
+        .background(Color.appInputFilled)
+        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.poster))
+
+        if !trimmedReview.isEmpty {
+          Toggle(isOn: $hasSpoilers) {
+            Text(L10n.current.containSpoilers)
+              .font(.app(.callout))
+              .foregroundColor(.appForegroundAdaptive)
+          }
+          .tint(.green)
+          .padding(.top, 16)
+          .transition(.opacity)
+        }
+
+        saveButton
+          .padding(.top, 24)
+
+        if isEditing {
+          Button(action: { showDeleteConfirmation = true }) {
+            Text(L10n.current.deleteReview)
+              .font(.app(.callout, .medium))
+              .underline()
+              .foregroundColor(.appForegroundAdaptive)
+              .opacity(isDeleting ? 0.4 : 1)
+              .frame(maxWidth: .infinity)
+              .frame(height: 48)
+              .contentShape(Rectangle())
+          }
+          .buttonStyle(DetailPressStyle())
+          .disabled(isLoading || isDeleting)
+          .padding(.top, 8)
+        }
+      }
+      .animation(.snap, value: trimmedReview.isEmpty)
+      .padding(.horizontal, DetailMetrics.horizontalPadding)
+      .padding(.top, 36)
+      .padding(.bottom, 16)
+    }
+    .scrollBounceBehavior(.basedOnSize)
+    .scrollDismissesKeyboard(.interactively)
+  }
+
+  /// Closes into a check once the review is saved.
+  private var saveButton: some View {
+    Button(action: submitReview) {
+      // Only the background changes width. The label and the check stay outside
+      // it, so neither drifts while it closes.
+      ZStack {
+        RoundedRectangle(cornerRadius: isSaved ? 26 : DesignTokens.CornerRadius.input)
+          .fill(Color.appForegroundAdaptive.opacity(isFormValid ? 1 : 0.35))
+          .frame(maxWidth: isSaved ? 52 : .infinity)
+        // A second layer over the first, so the button never shows through.
+        RoundedRectangle(cornerRadius: isSaved ? 26 : DesignTokens.CornerRadius.input)
+          .fill(Color.appSuccess)
+          .frame(maxWidth: isSaved ? 52 : .infinity)
+          .opacity(isSaved ? 1 : 0)
+        Text(L10n.current.saveReview)
+          .font(.app(.callout, .medium))
+          .foregroundColor(.appBackgroundAdaptive)
+          .opacity(isSaved ? 0 : (isLoading ? 0.5 : 1))
+          .animation(.easeOut(duration: 0.12), value: isSaved)
+          .animation(.easeOut(duration: 0.12), value: isLoading)
+        Image(systemName: "checkmark")
+          .font(.system(size: 20, weight: .semibold))
+          .foregroundColor(.white)
+          .scaleEffect(isSaved ? 1 : 0.4)
+          .opacity(isSaved ? 1 : 0)
+          .animation(.pop.delay(0.1), value: isSaved)
+      }
+      .frame(maxWidth: .infinity)
+      .frame(height: 52)
+    }
+    .buttonStyle(DetailPressStyle(pressedOpacity: 1))
+    .disabled(!isFormValid)
+    .allowsHitTesting(!isLoading && !isDeleting && !isSaved)
+    .animation(.easeOut(duration: 0.2), value: isFormValid)
   }
 
   private var successView: some View {
-    VStack(spacing: 20) {
-      RoundedRectangle(cornerRadius: 2.5)
-        .fill(Color.gray.opacity(0.4))
-        .frame(width: 36, height: 5)
-        .padding(.top, 8)
-
-      Image(systemName: "checkmark.circle.fill")
-        .font(.system(size: 48))
-        .foregroundColor(.green)
-        .padding(.top, 8)
-
+    VStack(spacing: 0) {
       Text(L10n.current.reviewPublished)
-        .font(.title3.bold())
+        .screenTitleStyle()
         .foregroundColor(.appForegroundAdaptive)
+        .padding(.top, 36)
 
       Text(L10n.current.reviewSharePrompt)
-        .font(.subheadline)
+        .font(.app(.callout))
         .foregroundColor(.appMutedForegroundAdaptive)
-        .multilineTextAlignment(.center)
+        .padding(.top, 8)
+        .padding(.bottom, 28)
 
-      Button {
+      DetailActionButton(
+        title: L10n.current.shareReview, icon: "square.and.arrow.up", isProminent: true
+      ) {
         showShareSheet = true
-      } label: {
-        HStack(spacing: 8) {
-          Image(systemName: "square.and.arrow.up")
-          Text(L10n.current.shareReview)
-        }
-        .fontWeight(.semibold)
-        .frame(maxWidth: .infinity)
-        .frame(height: 48)
-        .background(Color.appForegroundAdaptive)
-        .foregroundColor(.appBackgroundAdaptive)
-        .clipShape(Capsule())
       }
 
       Button {
         dismiss()
       } label: {
         Text(L10n.current.maybeLater)
-          .fontWeight(.medium)
-          .foregroundColor(.appMutedForegroundAdaptive)
+          .font(.app(.callout, .medium))
+          .underline()
+          .foregroundColor(.appForegroundAdaptive)
           .frame(maxWidth: .infinity)
-          .frame(height: 44)
+          .frame(height: 48)
+          .contentShape(Rectangle())
       }
+      .buttonStyle(DetailPressStyle())
+      .padding(.top, 8)
     }
-    .padding(.horizontal, 24)
+    .multilineTextAlignment(.center)
+    .padding(.horizontal, DetailMetrics.horizontalPadding)
     .padding(.bottom, 16)
-    .transition(.opacity.combined(with: .scale(scale: 0.95)))
+    // Waits for the form to leave, so the two never overlap.
+    .transition(.opacity.animation(.easeOut(duration: 0.25).delay(0.14)))
+  }
+
+  private var trimmedReview: String {
+    reviewText.trimmingCharacters(in: .whitespacesAndNewlines)
+  }
+
+  /// Typing opens the large detent, so only a saved text needs the spoiler row here.
+  private static func formHeight(for review: Review?) -> CGFloat {
+    guard let review else { return 364 }
+    return review.review.isEmpty ? 420 : 468
   }
 
   private var isFormValid: Bool {
-    rating > 0 && !reviewText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    // A score alone is enough; the text is optional.
+    rating > 0
   }
 
   private func submitReview() {
-    guard isFormValid else {
-      errorMessage = L10n.current.reviewRequired
-      showErrorAlert = true
-      return
-    }
-
+    guard isFormValid, !isLoading, !isDeleting, !isSaved else { return }
+    isTextEditorFocused = false
     isLoading = true
 
     Task {
@@ -269,9 +322,9 @@ struct ReviewSheet: View {
         let reviewData = ReviewData(
           tmdbId: mediaId,
           mediaType: mediaType == "movie" ? "MOVIE" : "TV_SHOW",
-          review: reviewText,
+          review: trimmedReview,
           rating: rating,
-          hasSpoilers: hasSpoilers,
+          hasSpoilers: hasSpoilers && !trimmedReview.isEmpty,
           seasonNumber: seasonNumber,
           episodeNumber: episodeNumber,
           language: Language.current.rawValue
@@ -282,24 +335,31 @@ struct ReviewSheet: View {
         } else {
           try await ReviewService.shared.createReview(reviewData)
         }
-        
+
         // Track review submitted
-        AnalyticsService.shared.track(.reviewSubmitted(
-          tmdbId: mediaId,
-          mediaType: mediaType,
-          rating: rating,
-          hasText: !reviewText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        ))
+        AnalyticsService.shared.track(
+          .reviewSubmitted(
+            tmdbId: mediaId,
+            mediaType: mediaType,
+            rating: rating,
+            hasText: !trimmedReview.isEmpty
+          ))
 
         await MainActor.run {
-          isLoading = false
+          withAnimation(.snap) {
+            isLoading = false
+            isSaved = true
+          }
           Haptics.notification(.success)
           onSaved?()
+        }
+        try? await Task.sleep(for: .milliseconds(750))
 
-          if existingReview == nil && mediaTitle != nil {
-            withAnimation(.easeOut(duration: 0.3)) {
+        await MainActor.run {
+          if !isEditing && mediaTitle != nil {
+            withAnimation(.snap) {
               showSuccessState = true
-              selectedDetent = .height(340)
+              selectedDetent = .height(256)
             }
           } else {
             dismiss()
@@ -308,13 +368,12 @@ struct ReviewSheet: View {
       } catch {
         await MainActor.run {
           isLoading = false
-          errorMessage = error.localizedDescription
           showErrorAlert = true
         }
       }
     }
   }
-  
+
   private func buildReviewListItem() -> ReviewListItem {
     let userId = currentUser?.id ?? ""
     let username = currentUser?.username ?? ""
@@ -341,9 +400,9 @@ struct ReviewSheet: View {
 
   private func deleteReview() {
     guard let existingReview = existingReview else { return }
-    
+
     isDeleting = true
-    
+
     Task {
       do {
         try await ReviewService.shared.deleteReview(
@@ -353,10 +412,10 @@ struct ReviewSheet: View {
           seasonNumber: existingReview.seasonNumber,
           episodeNumber: existingReview.episodeNumber
         )
-        
+
         // Track review deleted
         AnalyticsService.shared.track(.reviewDeleted(tmdbId: mediaId, mediaType: mediaType))
-        
+
         await MainActor.run {
           isDeleting = false
           Haptics.notification(.success)
@@ -366,7 +425,6 @@ struct ReviewSheet: View {
       } catch {
         await MainActor.run {
           isDeleting = false
-          errorMessage = error.localizedDescription
           showErrorAlert = true
         }
       }
@@ -376,5 +434,7 @@ struct ReviewSheet: View {
 
 // MARK: - Preview
 #Preview {
-  ReviewSheet(mediaId: 550, mediaType: "movie", mediaTitle: "Fight Club", mediaPosterPath: nil, mediaYear: "1999")
+  ReviewSheet(
+    mediaId: 550, mediaType: "movie", mediaTitle: "Fight Club", mediaPosterPath: nil,
+    mediaYear: "1999")
 }

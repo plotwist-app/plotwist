@@ -23,12 +23,12 @@ struct OnboardingNameContent: View {
       // Title & Description
       VStack(spacing: 8) {
         Text(strings.onboardingNameTitle)
-          .font(.system(size: 28, weight: .bold))
+          .font(.app(size: 28, weight: .medium))
           .foregroundColor(.appForegroundAdaptive)
           .multilineTextAlignment(.center)
         
         Text(strings.onboardingNameSubtitle)
-          .font(.subheadline)
+          .font(.app(.subheadline))
           .foregroundColor(.appMutedForegroundAdaptive)
           .multilineTextAlignment(.center)
       }
@@ -61,7 +61,7 @@ struct OnboardingNameContent: View {
         onContinue()
       }) {
         Text(strings.continueButton)
-          .font(.system(size: 16, weight: .semibold))
+          .font(.app(size: 16, weight: .medium))
           .foregroundColor(canContinue ? .appBackgroundAdaptive : .appMutedForegroundAdaptive)
           .frame(maxWidth: .infinity)
           .frame(height: 52)

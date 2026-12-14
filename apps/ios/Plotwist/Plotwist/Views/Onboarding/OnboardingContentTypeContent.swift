@@ -87,7 +87,7 @@ struct OnboardingContentTypeContent: View {
       
       // Question
       Text(strings.onboardingContentTypeTitle)
-        .font(.system(size: 28, weight: .bold))
+        .font(.app(size: 28, weight: .medium))
         .foregroundColor(.appForegroundAdaptive)
         .multilineTextAlignment(.center)
         .padding(.bottom, 32)
@@ -125,7 +125,7 @@ struct OnboardingContentTypeContent: View {
         onContinue()
       }) {
         Text(strings.continueButton)
-          .font(.system(size: 16, weight: .semibold))
+          .font(.app(size: 16, weight: .medium))
           .foregroundColor(canContinue ? .appBackgroundAdaptive : .appMutedForegroundAdaptive)
           .frame(maxWidth: .infinity)
           .frame(height: 52)
@@ -201,7 +201,7 @@ struct ContentTypeCard: View {
             Spacer()
             
             Text(type.displayName)
-              .font(.system(size: 15, weight: .semibold))
+              .font(.app(size: 15, weight: .medium))
               .foregroundColor(.white)
           }
           .padding(12)

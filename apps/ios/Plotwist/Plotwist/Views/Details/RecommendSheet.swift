@@ -52,7 +52,7 @@ struct RecommendSheet: View {
 
         VStack(spacing: 12) {
           TextField(strings.addAMessage, text: $message, axis: .vertical)
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .lineLimit(2...3)
             .padding(12)
             .background(Color.appInputFilled)
@@ -67,7 +67,7 @@ struct RecommendSheet: View {
                 Image(systemName: "checkmark")
                   .font(.system(size: 14, weight: .semibold))
                 Text(strings.sent)
-                  .fontWeight(.semibold)
+                  .fontWeight(.medium)
               }
               .frame(maxWidth: .infinity)
               .frame(height: 48)
@@ -76,7 +76,7 @@ struct RecommendSheet: View {
               .clipShape(Capsule())
             } else {
               Text(strings.recommend)
-                .fontWeight(.semibold)
+                .fontWeight(.medium)
                 .frame(maxWidth: .infinity)
                 .frame(height: 48)
                 .background(selectedIds.isEmpty ? Color.appInputFilled : Color.appForegroundAdaptive)
@@ -93,7 +93,7 @@ struct RecommendSheet: View {
         .padding(.bottom, 8)
         .overlay(alignment: .top) {
           Rectangle()
-            .fill(Color.appBorderAdaptive)
+            .fill(Color.appDividerAdaptive)
             .frame(height: 1)
         }
       }
@@ -110,7 +110,7 @@ struct RecommendSheet: View {
         .font(.system(size: 36))
         .foregroundColor(.appMutedForegroundAdaptive.opacity(0.5))
       Text(strings.noFollowing)
-        .font(.subheadline)
+        .font(.app(.subheadline))
         .foregroundColor(.appMutedForegroundAdaptive)
       Spacer()
     }
@@ -147,7 +147,7 @@ struct RecommendSheet: View {
         }
 
         Text(friend.username)
-          .font(.caption)
+          .font(.app(.caption))
           .foregroundColor(.appForegroundAdaptive)
           .lineLimit(1)
       }

@@ -17,33 +17,20 @@ struct RelatedSection: View {
   private let strings = L10n.current
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 12) {
+    VStack(alignment: .leading, spacing: 16) {
       if isLoading {
         RelatedSectionSkeleton()
       } else if !recommendations.isEmpty {
-        // Title
-        HStack(spacing: 6) {
-          Text(strings.tabRecommendations)
-            .font(.headline)
-            .foregroundColor(.appForegroundAdaptive)
-
-          Spacer()
-        }
-        .padding(.horizontal, 24)
+        DetailSectionTitle(text: strings.tabRecommendations)
+          .padding(.horizontal, DetailMetrics.horizontalPadding)
 
         // Horizontal scroll of recommendations
         ScrollView(.horizontal, showsIndicators: false) {
           HStack(spacing: 12) {
             ForEach(recommendations.prefix(20)) { item in
-              NavigationLink {
-                MediaDetailView(
-                  mediaId: item.id,
-                  mediaType: mediaType
-                )
-              } label: {
+              MediaLink(item: item, mediaType: mediaType) {
                 RelatedPosterCard(item: item)
               }
-              .buttonStyle(.plain)
             }
           }
           .padding(.horizontal, 24)

@@ -14,7 +14,7 @@ struct TrendingSection: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       Text(title)
-        .font(.title3.bold())
+        .sectionTitleStyle()
         .foregroundColor(.appForegroundAdaptive)
         .padding(.horizontal, 24)
 
@@ -28,7 +28,8 @@ struct TrendingSection: View {
                 MediaDetailView(
                   mediaId: item.id,
                   mediaType: item.mediaType ?? "movie",
-                  initialBackdropURL: item.hdBackdropURL ?? item.backdropURL
+                  initialBackdropURL: item.hdBackdropURL ?? item.backdropURL,
+                  initialTitle: item.displayTitle
                 )
                 .navigationTransition(.zoom(sourceID: "trending-\(item.id)", in: namespace))
               } label: {
@@ -37,7 +38,7 @@ struct TrendingSection: View {
                   rank: index + 1
                 )
               }
-              .buttonStyle(.plain)
+              .buttonStyle(DetailPressStyle())
               .matchedTransitionSource(id: "trending-\(item.id)", in: namespace)
               .frame(width: cardWidth)
             }
@@ -120,7 +121,7 @@ struct TrendingCard: View {
           // Rank badge
           HStack {
             Text("#\(rank)")
-              .font(.system(size: 12, weight: .bold, design: .rounded))
+              .font(.app(size: 12, weight: .medium))
               .foregroundColor(.white)
               .padding(.horizontal, 8)
               .padding(.vertical, 4)
@@ -134,7 +135,7 @@ struct TrendingCard: View {
 
           // Title
           Text(item.displayTitle)
-            .font(.system(size: 17, weight: .bold))
+            .font(.app(size: 17, weight: .medium))
             .foregroundColor(.white)
             .lineLimit(1)
 
@@ -142,7 +143,7 @@ struct TrendingCard: View {
           if let year = item.year {
             HStack(spacing: 5) {
               Text(year)
-                .font(.system(size: 12, weight: .medium))
+                .font(.app(size: 12, weight: .medium))
                 .foregroundColor(.white.opacity(0.7))
 
               if let mediaType = item.mediaType {
@@ -151,7 +152,7 @@ struct TrendingCard: View {
                   .frame(width: 3, height: 3)
 
                 Text(mediaType == "movie" ? L10n.current.movies : L10n.current.tvSeries)
-                  .font(.system(size: 12, weight: .medium))
+                  .font(.app(size: 12, weight: .medium))
                   .foregroundColor(.white.opacity(0.7))
               }
             }

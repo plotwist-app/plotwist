@@ -27,6 +27,8 @@ struct DeleteUserEpisodesData: Codable {
 }
 
 // MARK: - User Episode Service
+/// On the main actor because several cards load at once and share the caches below.
+@MainActor
 class UserEpisodeService {
   static let shared = UserEpisodeService()
   private init() {}
@@ -87,104 +89,119 @@ class UserEpisodeService {
     throw UserEpisodeError.invalidResponse
   }
 
-  // MARK: - Mark Episode as Watched
-  func markAsWatched(tmdbId: Int, seasonNumber: Int, episodeNumber: Int, runtime: Int? = nil) async throws -> UserEpisode {
-    guard let url = URL(string: "\(API.baseURL)/user/episodes"),
-          let token = UserDefaults.standard.string(forKey: "token")
-    else {
-      throw UserEpisodeError.invalidURL
-    }
-
-    var request = URLRequest(url: url)
-    request.httpMethod = "POST"
-    request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-    request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-
-    let episodeData = CreateUserEpisodeData(
+  // MARK: - Mark as Watched
+  func markAsWatched(tmdbId: Int, seasonNumber: Int, episodeNumber: Int, runtime: Int? = nil)
+    async throws -> UserEpisode
+  {
+    let saved = try await markAsWatched(
       tmdbId: tmdbId,
-      seasonNumber: seasonNumber,
-      episodeNumber: episodeNumber,
-      runtime: runtime
-    )
-
-    let encoder = JSONEncoder()
-    request.httpBody = try encoder.encode([episodeData])
-
-    let (data, response) = try await URLSession.shared.data(for: request)
-
-    guard let http = response as? HTTPURLResponse else {
-      throw UserEpisodeError.invalidResponse
-    }
-
-    if http.statusCode == 409 {
-      throw UserEpisodeError.alreadyExists
-    }
-
-    guard http.statusCode == 201 else {
-      AnalyticsService.trackAPIError(endpoint: "/user/episodes", statusCode: http.statusCode)
-      print("Mark as watched failed with status: \(http.statusCode)")
-      if let responseString = String(data: data, encoding: .utf8) {
-        print("Response: \(responseString)")
-      }
-      throw UserEpisodeError.invalidResponse
-    }
-
-    let decoder = JSONDecoder()
-    let episodes = try decoder.decode([UserEpisode].self, from: data)
-
-    guard let episode = episodes.first else {
-      throw UserEpisodeError.invalidResponse
-    }
-
-    // Track episode watched
-    AnalyticsService.shared.track(.episodeCheckin(
-      showId: tmdbId,
-      season: seasonNumber,
-      episode: episodeNumber
-    ))
-
-    // Invalidate cache
-    invalidateCache(tmdbId: tmdbId)
-
+      data: [
+        CreateUserEpisodeData(
+          tmdbId: tmdbId, seasonNumber: seasonNumber, episodeNumber: episodeNumber, runtime: runtime)
+      ])
+    // The server skips episodes that were already marked.
+    guard let episode = saved.first else { throw UserEpisodeError.alreadyExists }
     return episode
   }
 
-  // MARK: - Unmark Episode as Watched
+  /// Marks several episodes in one request.
+  @discardableResult
+  func markAsWatched(tmdbId: Int, episodes: [Episode]) async throws -> [UserEpisode] {
+    guard !episodes.isEmpty else { return [] }
+    return try await markAsWatched(
+      tmdbId: tmdbId,
+      data: episodes.map {
+        CreateUserEpisodeData(
+          tmdbId: tmdbId, seasonNumber: $0.seasonNumber, episodeNumber: $0.episodeNumber,
+          runtime: $0.runtime)
+      })
+  }
+
+  private func markAsWatched(tmdbId: Int, data: [CreateUserEpisodeData]) async throws
+    -> [UserEpisode]
+  {
+    let (body, status) = try await send("POST", body: JSONEncoder().encode(data))
+    if status == 409 { throw UserEpisodeError.alreadyExists }
+    guard status == 201 else { throw failure(status) }
+
+    let saved = try JSONDecoder().decode([UserEpisode].self, from: body)
+    for episode in saved {
+      AnalyticsService.shared.track(
+        .episodeCheckin(
+          showId: tmdbId, season: episode.seasonNumber, episode: episode.episodeNumber))
+    }
+
+    invalidateCache(tmdbId: tmdbId)
+    await startWatchingIfNeeded(tmdbId: tmdbId)
+    await notifyChange(tmdbId: tmdbId)
+    return saved
+  }
+
+  // MARK: - Unmark as Watched
   func unmarkAsWatched(id: String, tmdbId: Int) async throws {
+    try await unmarkAsWatched(ids: [id], tmdbId: tmdbId)
+  }
+
+  func unmarkAsWatched(ids: [String], tmdbId: Int) async throws {
+    guard !ids.isEmpty else { return }
+    let (_, status) = try await send(
+      "DELETE", body: JSONEncoder().encode(DeleteUserEpisodesData(ids: ids)))
+    guard status == 204 else { throw failure(status) }
+
+    invalidateCache(tmdbId: tmdbId)
+    await notifyChange(tmdbId: tmdbId)
+  }
+
+  // MARK: - Helpers
+
+  private func send(_ method: String, body: Data) async throws -> (Data, Int) {
     guard let url = URL(string: "\(API.baseURL)/user/episodes"),
-          let token = UserDefaults.standard.string(forKey: "token")
+      let token = UserDefaults.standard.string(forKey: "token")
     else {
       throw UserEpisodeError.invalidURL
     }
 
     var request = URLRequest(url: url)
-    request.httpMethod = "DELETE"
+    request.httpMethod = method
     request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
     request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-
-    let deleteData = DeleteUserEpisodesData(ids: [id])
-
-    let encoder = JSONEncoder()
-    request.httpBody = try encoder.encode(deleteData)
+    request.httpBody = body
 
     let (data, response) = try await URLSession.shared.data(for: request)
-
     guard let http = response as? HTTPURLResponse else {
       throw UserEpisodeError.invalidResponse
     }
-
-    guard http.statusCode == 204 else {
-      AnalyticsService.trackAPIError(endpoint: "/user/episodes", statusCode: http.statusCode)
-      print("Unmark as watched failed with status: \(http.statusCode)")
-      if let responseString = String(data: data, encoding: .utf8) {
-        print("Response: \(responseString)")
-      }
-      throw UserEpisodeError.invalidResponse
-    }
-
-    // Invalidate cache
-    invalidateCache(tmdbId: tmdbId)
+    return (data, http.statusCode)
   }
+
+  private func failure(_ status: Int) -> UserEpisodeError {
+    AnalyticsService.trackAPIError(endpoint: "/user/episodes", statusCode: status)
+    return .invalidResponse
+  }
+
+  /// Watching an episode starts the series, unless the user already gave it a status.
+  private func startWatchingIfNeeded(tmdbId: Int) async {
+    do {
+      let item = try await UserItemService.shared.getUserItem(
+        tmdbId: tmdbId, mediaType: "TV_SHOW")
+      guard item == nil || item?.statusEnum == .watchlist else { return }
+      _ = try await UserItemService.shared.upsertUserItem(
+        tmdbId: tmdbId, mediaType: "TV_SHOW", status: .watching)
+    } catch {
+      // Unknown status: leave it alone rather than overwrite it.
+    }
+  }
+
+  @MainActor
+  private func notifyChange(tmdbId: Int) {
+    NotificationCenter.default.post(name: .watchedEpisodesChanged, object: tmdbId)
+    NotificationCenter.default.post(name: .collectionCacheInvalidated, object: nil)
+  }
+}
+
+extension Notification.Name {
+  /// `object` is the TMDB id of the series.
+  static let watchedEpisodesChanged = Notification.Name("watchedEpisodesChanged")
 }
 
 // MARK: - Error Types

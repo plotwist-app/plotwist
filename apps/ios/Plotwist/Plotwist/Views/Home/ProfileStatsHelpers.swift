@@ -200,9 +200,9 @@ struct StatsGenreChip: View {
   var body: some View {
     HStack(spacing: 8) {
       Text(genre.name)
-        .font(.system(size: 14, weight: .medium))
+        .font(.app(size: 14, weight: .medium))
       Text("\(genre.count)")
-        .font(.system(size: 12))
+        .font(.app(size: 12))
         .opacity(isFirst ? 0.6 : 1)
     }
     .foregroundColor(isFirst ? .appBackgroundAdaptive : .appForegroundAdaptive)
@@ -275,7 +275,7 @@ struct BestReviewRow: View {
 
       VStack(alignment: .leading, spacing: 8) {
         Text(review.title)
-          .font(.headline)
+          .font(.app(.headline, .medium))
           .foregroundColor(.appForegroundAdaptive)
           .lineLimit(2)
 
@@ -287,13 +287,13 @@ struct BestReviewRow: View {
             .frame(width: 4, height: 4)
 
           Text(formattedDate)
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundColor(.appMutedForegroundAdaptive)
         }
 
         if !review.review.isEmpty {
           Text(review.review)
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundColor(.appMutedForegroundAdaptive)
             .lineLimit(3)
             .multilineTextAlignment(.leading)
@@ -301,7 +301,7 @@ struct BestReviewRow: View {
             .overlay(
               review.hasSpoilers
                 ? Text(L10n.current.containSpoilers)
-                    .font(.caption.weight(.medium))
+                    .font(.app(.caption, .medium))
                     .foregroundColor(.appMutedForegroundAdaptive)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 3)

@@ -51,6 +51,11 @@ struct HomeView: View {
       }
     }
     .tint(.appForegroundAdaptive)
+    .overlay(alignment: .bottom) {
+      // Clears both the tab bar and the fixed actions of the detail screens.
+      ToastOverlay()
+        .padding(.bottom, 72)
+    }
     .onChange(of: selectedTab) { newTab in
       // Intercept profile tab when in guest mode - show login prompt instead
       if newTab == 3 && isGuestMode {

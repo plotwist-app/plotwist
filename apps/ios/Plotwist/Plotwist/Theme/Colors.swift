@@ -28,13 +28,16 @@ extension Color {
     let hex = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
     var int: UInt64 = 0
     Scanner(string: hex).scanHexInt64(&int)
-    let a, r, g, b: UInt64
+    let a: UInt64
+    let r: UInt64
+    let g: UInt64
+    let b: UInt64
     switch hex.count {
-    case 3: // RGB (12-bit)
+    case 3:  // RGB (12-bit)
       (a, r, g, b) = (255, (int >> 8) * 17, (int >> 4 & 0xF) * 17, (int & 0xF) * 17)
-    case 6: // RGB (24-bit)
+    case 6:  // RGB (24-bit)
       (a, r, g, b) = (255, int >> 16, int >> 8 & 0xFF, int & 0xFF)
-    case 8: // ARGB (32-bit)
+    case 8:  // ARGB (32-bit)
       (a, r, g, b) = (int >> 24, int >> 16 & 0xFF, int >> 8 & 0xFF, int & 0xFF)
     default:
       (a, r, g, b) = (1, 1, 1, 0)
@@ -49,66 +52,67 @@ extension Color {
   }
 
   // MARK: - Adaptive Colors (Light/Dark mode)
+  // `let`, not computed: views compare equal colors instead of a new one per read.
 
   // Dark: --background: 240 10% 3.9% (web)
-  static var appBackgroundAdaptive: Color {
-    Color(
-      UIColor {
-        $0.userInterfaceStyle == .dark
-          ? UIColor(hue: 240 / 360, saturation: 0.10, brightness: 0.039, alpha: 1)
-          : UIColor(hue: 0, saturation: 0, brightness: 1, alpha: 1)
-      })
-  }
+  static let appBackgroundAdaptive = Color(
+    UIColor {
+      $0.userInterfaceStyle == .dark
+        ? UIColor(hue: 240 / 360, saturation: 0.10, brightness: 0.039, alpha: 1)
+        : UIColor(hue: 0, saturation: 0, brightness: 1, alpha: 1)
+    })
 
   // Sheet background - slightly elevated in dark mode for contrast
-  static var appSheetBackgroundAdaptive: Color {
-    Color(
-      UIColor {
-        $0.userInterfaceStyle == .dark
-          ? UIColor(hue: 240 / 360, saturation: 0.08, brightness: 0.10, alpha: 1)
-          : UIColor(hue: 0, saturation: 0, brightness: 1, alpha: 1)
-      })
-  }
+  static let appSheetBackgroundAdaptive = Color(
+    UIColor {
+      $0.userInterfaceStyle == .dark
+        ? UIColor(hue: 240 / 360, saturation: 0.08, brightness: 0.10, alpha: 1)
+        : UIColor(hue: 0, saturation: 0, brightness: 1, alpha: 1)
+    })
 
-  static var appForegroundAdaptive: Color {
-    Color(
-      UIColor {
-        $0.userInterfaceStyle == .dark
-          ? UIColor(hue: 0, saturation: 0, brightness: 0.98, alpha: 1)
-          : UIColor(hue: 240 / 360, saturation: 0.10, brightness: 0.039, alpha: 1)
-      })
-  }
+  static let appForegroundAdaptive = Color(
+    UIColor {
+      $0.userInterfaceStyle == .dark
+        ? UIColor(hue: 0, saturation: 0, brightness: 0.98, alpha: 1)
+        : UIColor(hue: 240 / 360, saturation: 0.10, brightness: 0.039, alpha: 1)
+    })
 
   // Dark: --border: 240 3.7% 15.9% (web)
-  static var appBorderAdaptive: Color {
-    Color(
-      UIColor {
-        $0.userInterfaceStyle == .dark
-          ? UIColor(hue: 240 / 360, saturation: 0.037, brightness: 0.159, alpha: 1)
-          : UIColor(hue: 240 / 360, saturation: 0.059, brightness: 0.90, alpha: 1)
-      })
-  }
+  static let appBorderAdaptive = Color(
+    UIColor {
+      $0.userInterfaceStyle == .dark
+        ? UIColor(hue: 240 / 360, saturation: 0.037, brightness: 0.159, alpha: 1)
+        : UIColor(hue: 240 / 360, saturation: 0.059, brightness: 0.90, alpha: 1)
+    })
+
+  /// Lines between sections and rows. Neutral and barely there: the space does
+  /// the separating. Skeletons and outlines keep `appBorderAdaptive`.
+  static let appDividerAdaptive = Color(
+    UIColor {
+      $0.userInterfaceStyle == .dark
+        ? UIColor(white: 1, alpha: 0.07)
+        : UIColor(white: 0, alpha: 0.055)
+    })
 
   // Dark: --muted-foreground: 240 5% 64.9% (web)
-  static var appMutedForegroundAdaptive: Color {
-    Color(
-      UIColor {
-        $0.userInterfaceStyle == .dark
-          ? UIColor(hue: 240 / 360, saturation: 0.05, brightness: 0.649, alpha: 1)
-          : UIColor(hue: 240 / 360, saturation: 0.038, brightness: 0.461, alpha: 1)
-      })
-  }
+  static let appMutedForegroundAdaptive = Color(
+    UIColor {
+      $0.userInterfaceStyle == .dark
+        ? UIColor(hue: 240 / 360, saturation: 0.05, brightness: 0.649, alpha: 1)
+        : UIColor(hue: 240 / 360, saturation: 0.038, brightness: 0.461, alpha: 1)
+    })
 
   // Dark: --secondary: 240 3.7% 15.9% (web)
-  static var appInputFilled: Color {
-    Color(
-      UIColor {
-        $0.userInterfaceStyle == .dark
-          ? UIColor(hue: 240 / 360, saturation: 0.037, brightness: 0.159, alpha: 1)
-          : UIColor(red: 243 / 255, green: 244 / 255, blue: 246 / 255, alpha: 1)
-      })
-  }
+  static let appInputFilled = Color(
+    UIColor {
+      $0.userInterfaceStyle == .dark
+        ? UIColor(hue: 240 / 360, saturation: 0.037, brightness: 0.159, alpha: 1)
+        : UIColor(red: 243 / 255, green: 244 / 255, blue: 246 / 255, alpha: 1)
+    })
 
+  /// System green with fixed values: inside a sheet `Color.green` is drawn
+  /// vibrant and mixes with whatever is behind it.
+  static let appSuccess = Color(red: 52 / 255, green: 199 / 255, blue: 89 / 255)
   static let appDestructive = Color(hue: 0, saturation: 0.842, brightness: 0.602)
 
   static var statsCardBackground: Color {
@@ -146,7 +150,9 @@ extension View {
 
   /// Applies a sticker-like appearance: optional border + strong floating shadow.
   /// Set `border: false` to keep only the shadow.
-  func stickerStyle(cornerRadius: CGFloat = DesignTokens.CornerRadius.poster, border: Bool = true) -> some View {
+  func stickerStyle(cornerRadius: CGFloat = DesignTokens.CornerRadius.poster, border: Bool = true)
+    -> some View
+  {
     self.modifier(StickerStyleModifier(innerCornerRadius: cornerRadius, showBorder: border))
   }
 
@@ -171,7 +177,7 @@ struct StickerStyleModifier: ViewModifier {
       .overlay(
         showBorder
           ? RoundedRectangle(cornerRadius: innerCornerRadius)
-              .strokeBorder(Color.white.opacity(0.25), lineWidth: 1.5)
+            .strokeBorder(Color.white.opacity(0.25), lineWidth: 1.5)
           : nil
       )
       .shadow(color: Color.black.opacity(0.18), radius: 4, x: 0, y: 2)

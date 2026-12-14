@@ -124,7 +124,7 @@ struct AllReviewsView: View {
                   .padding(.vertical, 20)
 
                 if index < 4 {
-                  Divider()
+                  Hairline()
                     .padding(.horizontal, 24)
                 }
               }
@@ -134,7 +134,7 @@ struct AllReviewsView: View {
                   .font(.title2)
                   .foregroundColor(.appMutedForegroundAdaptive)
                 Text(error)
-                  .font(.subheadline)
+                  .font(.app(.subheadline))
                   .foregroundColor(.appMutedForegroundAdaptive)
               }
               .frame(maxWidth: .infinity)
@@ -146,7 +146,7 @@ struct AllReviewsView: View {
                   .foregroundColor(.appMutedForegroundAdaptive)
 
                 Text(L10n.current.beFirstToReview)
-                  .font(.subheadline)
+                  .font(.app(.subheadline))
                   .foregroundColor(.appMutedForegroundAdaptive)
               }
               .frame(maxWidth: .infinity)
@@ -159,7 +159,7 @@ struct AllReviewsView: View {
                   .foregroundColor(.appStarYellow)
 
                 Text(String(format: "%.1f", averageRating))
-                  .font(.subheadline.weight(.semibold))
+                  .font(.app(.subheadline, .medium))
                   .foregroundColor(.appForegroundAdaptive)
 
                 Text("·")
@@ -168,7 +168,7 @@ struct AllReviewsView: View {
                 Text(
                   "\(reviews.count) \(reviews.count == 1 ? L10n.current.reviewSingular.lowercased() : L10n.current.tabReviews.lowercased())"
                 )
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundColor(.appMutedForegroundAdaptive)
               }
               .frame(maxWidth: .infinity, alignment: .leading)
@@ -208,7 +208,7 @@ struct AllReviewsView: View {
                 }
 
                 if index < reviews.count - 1 {
-                  Divider()
+                  Hairline()
                     .padding(.horizontal, 24)
                 }
               }
@@ -253,7 +253,7 @@ struct AllReviewsView: View {
           )
         } label: {
           Text(title)
-            .font(.headline)
+            .font(.app(.headline, .medium))
             .foregroundColor(.appForegroundAdaptive)
             .lineLimit(1)
             .underline()
@@ -261,7 +261,7 @@ struct AllReviewsView: View {
         .buttonStyle(.plain)
       } else {
         Text(L10n.current.tabReviews)
-          .font(.headline)
+          .font(.app(.headline, .medium))
           .foregroundColor(.appForegroundAdaptive)
       }
 
@@ -283,7 +283,7 @@ struct AllReviewsView: View {
     .background(Color.appBackgroundAdaptive)
     .overlay(
       Rectangle()
-        .fill(Color.appBorderAdaptive)
+        .fill(Color.appDividerAdaptive)
         .frame(height: 1),
       alignment: .bottom
     )

@@ -34,7 +34,7 @@ struct ReviewListView: View {
             .font(.title)
             .foregroundColor(.appMutedForegroundAdaptive)
           Text(error)
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundColor(.appMutedForegroundAdaptive)
         }
         .padding(.top, 32)
@@ -42,10 +42,10 @@ struct ReviewListView: View {
         // Empty state
         VStack(spacing: 8) {
           Text(L10n.current.beFirstToReview)
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundColor(.appForegroundAdaptive)
           Text(L10n.current.shareYourOpinion)
-            .font(.caption)
+            .font(.app(.caption))
             .foregroundColor(.appMutedForegroundAdaptive)
         }
         .frame(maxWidth: .infinity)
@@ -78,8 +78,7 @@ struct ReviewListView: View {
               
               // Divider (except for last item)
               if index < reviews.filter({ !$0.review.isEmpty }).count - 1 {
-                Divider()
-                  .background(Color.appBorderAdaptive.opacity(0.5))
+                Hairline()
               }
             }
           }

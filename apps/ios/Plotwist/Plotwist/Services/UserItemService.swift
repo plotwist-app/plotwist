@@ -5,6 +5,8 @@
 
 import Foundation
 
+/// On the main actor because several cards load at once and share the caches below.
+@MainActor
 class UserItemService {
   static let shared = UserItemService()
   private init() {}

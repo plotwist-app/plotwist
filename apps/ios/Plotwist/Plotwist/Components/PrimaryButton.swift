@@ -35,7 +35,7 @@ struct PrimaryButton: View {
           ProgressView().tint(variant == .filled ? .appBackgroundAdaptive : .appForegroundAdaptive)
         } else {
           Text(title)
-            .fontWeight(.semibold)
+            .fontWeight(.medium)
         }
       }
       .frame(maxWidth: .infinity)
@@ -113,7 +113,7 @@ struct ActionButton: View {
           .foregroundColor(iconColor ?? .appForegroundAdaptive)
 
         Text(title)
-          .font(.footnote.weight(.medium))
+          .font(.app(.footnote, .medium))
           .foregroundColor(.appForegroundAdaptive)
       }
       .padding(.horizontal, 14)

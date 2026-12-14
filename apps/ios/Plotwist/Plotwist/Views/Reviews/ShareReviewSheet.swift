@@ -199,7 +199,7 @@ struct ShareReviewSheet: View {
             Image(systemName: "square.and.arrow.up")
             Text(L10n.current.shareMyStats)
           }
-          .fontWeight(.semibold)
+          .fontWeight(.medium)
           .frame(maxWidth: .infinity)
           .frame(height: 48)
           .background(Color.appForegroundAdaptive)
@@ -216,7 +216,7 @@ struct ShareReviewSheet: View {
             Image(systemName: linkCopied ? "checkmark" : "link")
             Text(linkCopied ? L10n.current.linkCopied : L10n.current.copyLink)
           }
-          .fontWeight(.semibold)
+          .fontWeight(.medium)
           .frame(maxWidth: .infinity)
           .frame(height: 44)
           .foregroundColor(.appForegroundAdaptive.opacity(0.6))

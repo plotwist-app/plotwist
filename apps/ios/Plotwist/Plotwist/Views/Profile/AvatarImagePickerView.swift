@@ -110,7 +110,7 @@ struct AvatarImagePickerView: View {
         Spacer()
 
         Text(headerTitle)
-          .font(.headline)
+          .font(.app(.headline, .medium))
           .foregroundColor(.appForegroundAdaptive)
 
         Spacer()
@@ -175,7 +175,7 @@ struct AvatarImagePickerView: View {
         .foregroundColor(.appMutedForegroundAdaptive)
 
       TextField(strings.searchPlaceholder, text: $searchText)
-        .font(.subheadline)
+        .font(.app(.subheadline))
         .foregroundColor(.appForegroundAdaptive)
         .autocorrectionDisabled()
         .textInputAutocapitalization(.never)
@@ -264,7 +264,7 @@ struct AvatarImagePickerView: View {
 
         // Title centered
         Text(item.displayTitle)
-          .font(.subheadline.weight(.semibold))
+          .font(.app(.subheadline, .medium))
           .foregroundColor(.white)
           .lineLimit(2)
           .multilineTextAlignment(.center)
@@ -296,7 +296,7 @@ struct AvatarImagePickerView: View {
         .font(.system(size: 40))
         .foregroundColor(.appMutedForegroundAdaptive)
       Text(strings.noResults)
-        .font(.subheadline)
+        .font(.app(.subheadline))
         .foregroundColor(.appMutedForegroundAdaptive)
       Spacer()
     }
@@ -320,7 +320,7 @@ struct AvatarImagePickerView: View {
             .font(.system(size: 40))
             .foregroundColor(.appMutedForegroundAdaptive)
           Text(strings.noImagesFound)
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundColor(.appMutedForegroundAdaptive)
           Spacer()
         }
@@ -446,7 +446,7 @@ struct AvatarImagePickerView: View {
       // Error message
       if let saveError {
         Text(saveError)
-          .font(.caption)
+          .font(.app(.caption))
           .foregroundColor(.appDestructive)
           .padding(.horizontal, 24)
           .padding(.bottom, 8)
@@ -462,7 +462,7 @@ struct AvatarImagePickerView: View {
               .tint(.appBackgroundAdaptive)
           }
           Text(strings.save)
-            .font(.system(size: 16, weight: .semibold))
+            .font(.app(size: 16, weight: .medium))
         }
         .foregroundColor(.appBackgroundAdaptive)
         .frame(maxWidth: .infinity)

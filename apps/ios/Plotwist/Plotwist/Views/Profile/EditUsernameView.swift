@@ -67,7 +67,7 @@ struct EditUsernameView: View {
         Spacer()
 
         Text(strings.username)
-          .font(.title3.bold())
+          .font(.app(.title3, .medium))
           .foregroundColor(.appForegroundAdaptive)
 
         Spacer()
@@ -108,7 +108,7 @@ struct EditUsernameView: View {
   private var contentView: some View {
     VStack(alignment: .leading, spacing: 8) {
       Text(strings.username)
-        .font(.subheadline.weight(.medium))
+        .font(.app(.subheadline, .medium))
         .foregroundColor(.appMutedForegroundAdaptive)
 
       HStack(spacing: 0) {
@@ -136,11 +136,11 @@ struct EditUsernameView: View {
 
       if let error {
         Text(error)
-          .font(.caption)
+          .font(.app(.caption))
           .foregroundColor(.appDestructive)
       } else if hasChanges && isAvailable == false && !isCheckingAvailability {
         Text(strings.usernameAlreadyTaken)
-          .font(.caption)
+          .font(.app(.caption))
           .foregroundColor(.appDestructive)
       }
 

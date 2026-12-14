@@ -93,7 +93,7 @@ struct EditMediaTypesView: View {
         Spacer()
 
         Text(strings.content)
-          .font(.title3.bold())
+          .font(.app(.title3, .medium))
           .foregroundColor(.appForegroundAdaptive)
 
         Spacer()
@@ -249,7 +249,7 @@ struct EditGenresView: View {
         Spacer()
 
         Text(strings.genres)
-          .font(.title3.bold())
+          .font(.app(.title3, .medium))
           .foregroundColor(.appForegroundAdaptive)
 
         Spacer()

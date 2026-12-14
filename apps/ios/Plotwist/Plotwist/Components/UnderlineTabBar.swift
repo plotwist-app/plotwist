@@ -23,7 +23,7 @@ struct UnderlineTabBar<Tab: SegmentedTab>: View where Tab.AllCases: RandomAccess
             namespace: namespace
           ) {
             if !tab.isDisabled {
-              withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+              withAnimation(.snap) {
                 selectedTab = tab
               }
               onTabChange?()
@@ -37,7 +37,7 @@ struct UnderlineTabBar<Tab: SegmentedTab>: View where Tab.AllCases: RandomAccess
     .scrollClipDisabled()
     .background(
       Rectangle()
-        .fill(Color.appBorderAdaptive)
+        .fill(Color.appDividerAdaptive)
         .frame(height: 1),
       alignment: .bottom
     )
@@ -57,7 +57,7 @@ struct UnderlineTabItem: View {
     Button(action: action) {
       VStack(spacing: 0) {
         Text(title)
-          .font(.subheadline.weight(.medium))
+          .font(.app(.subheadline, .medium))
           .foregroundColor(foregroundColor)
           .padding(.leading, isFirst ? 0 : 16)
           .padding(.trailing, 16)
@@ -66,13 +66,13 @@ struct UnderlineTabItem: View {
         // Indicator matching text width, attached to bottom border
         // Only rounded at top
         UnevenRoundedRectangle(
-          topLeadingRadius: 4,
+          topLeadingRadius: 2,
           bottomLeadingRadius: 0,
           bottomTrailingRadius: 0,
-          topTrailingRadius: 4
+          topTrailingRadius: 2
         )
         .fill(isSelected ? Color.appForegroundAdaptive : Color.clear)
-        .frame(height: 4)
+        .frame(height: 2)
         .padding(.leading, isFirst ? 0 : 16)
         .padding(.trailing, 16)
         .matchedGeometryEffect(id: "underline", in: namespace, isSource: isSelected)

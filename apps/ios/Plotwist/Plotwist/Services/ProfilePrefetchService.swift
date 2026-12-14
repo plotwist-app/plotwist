@@ -7,6 +7,7 @@
 
 import Foundation
 
+@MainActor
 final class ProfilePrefetchService {
   static let shared = ProfilePrefetchService()
   private init() {}
@@ -36,7 +37,7 @@ final class ProfilePrefetchService {
 
         await withTaskGroup(of: Void.self) { group in
           // Prefetch WATCHED items (default status tab)
-          group.addTask {
+          group.addTask { @MainActor in
             do {
               let items = try await UserItemService.shared.getAllUserItems(
                 userId: user.id,
@@ -47,7 +48,7 @@ final class ProfilePrefetchService {
           }
 
           // Prefetch status counts
-          group.addTask {
+          group.addTask { @MainActor in
             do {
               let stats = try await UserStatsService.shared.getItemsStatus(userId: user.id)
               var counts: [String: Int] = [:]
@@ -59,7 +60,7 @@ final class ProfilePrefetchService {
           }
 
           // Prefetch reviews count
-          group.addTask {
+          group.addTask { @MainActor in
             do {
               let count = try await ReviewService.shared.getUserReviewsCount(userId: user.id)
               collectionCache.setReviewsCount(count)
@@ -67,7 +68,7 @@ final class ProfilePrefetchService {
           }
 
           // Prefetch quick stats (movies/series counts)
-          group.addTask {
+          group.addTask { @MainActor in
             do {
               let userStats = try await UserStatsService.shared.getUserStats(userId: user.id)
               collectionCache.setQuickStats(
@@ -96,7 +97,7 @@ final class ProfilePrefetchService {
     reviewsStatsPrefetchTask = Task {
       await withTaskGroup(of: Void.self) { group in
         // Prefetch detailed reviews (first page)
-        group.addTask {
+        group.addTask { @MainActor in
           let reviewsCache = ProfileReviewsCache.shared
           guard reviewsCache.get(userId: userId) == nil else { return }
           do {
@@ -114,23 +115,23 @@ final class ProfilePrefetchService {
           } catch {}
         }
 
-        // Prefetch stats for current month (timeline default view)
-        group.addTask {
+        // Prefetch the period the stats tab opens with
+        group.addTask { @MainActor in
           let statsCache = ProfileStatsCache.shared
-          let currentMonth = MonthSection.currentYearMonth()
-          guard statsCache.get(userId: userId, period: currentMonth) == nil else { return }
+          let period = "all"
+          guard statsCache.get(userId: userId, period: period) == nil else { return }
           let language = Language.current.rawValue
           do {
-            async let hoursTask = UserStatsService.shared.getTotalHours(userId: userId, period: currentMonth)
+            async let hoursTask = UserStatsService.shared.getTotalHours(userId: userId, period: period)
             async let genresTask = UserStatsService.shared.getWatchedGenres(
               userId: userId,
               language: language,
-              period: currentMonth
+              period: period
             )
             async let reviewsTask = UserStatsService.shared.getBestReviews(
               userId: userId,
               language: language,
-              period: currentMonth
+              period: period
             )
             let (hoursResponse, genres, reviews) = try await (
               hoursTask, genresTask, reviewsTask
@@ -138,7 +139,7 @@ final class ProfilePrefetchService {
 
             statsCache.set(
               userId: userId,
-              period: currentMonth,
+              period: period,
               totalHours: hoursResponse.totalHours,
               watchedGenres: genres,
               bestReviews: reviews

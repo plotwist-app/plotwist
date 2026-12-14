@@ -63,7 +63,7 @@ struct ShareReviewCardView: View {
         Spacer().frame(height: 16)
 
         Text(mediaTitle)
-          .font(.system(size: 20, weight: .bold))
+          .font(.app(size: 20, weight: .medium))
           .foregroundColor(.white)
           .lineLimit(1)
           .padding(.horizontal, 24)
@@ -75,7 +75,7 @@ struct ShareReviewCardView: View {
 
         if !review.review.isEmpty {
           Text("\"\(review.review)\"")
-            .font(.system(size: 12))
+            .font(.app(size: 12))
             .foregroundColor(.white.opacity(0.55))
             .lineSpacing(4)
             .multilineTextAlignment(.center)
@@ -90,11 +90,11 @@ struct ShareReviewCardView: View {
           avatarCircle(size: 20)
 
           Text(review.user.username)
-            .font(.system(size: 12, weight: .semibold))
+            .font(.app(size: 12, weight: .medium))
             .foregroundColor(.white.opacity(0.6))
 
           Text("via")
-            .font(.system(size: 11))
+            .font(.app(size: 11))
             .foregroundColor(.white.opacity(0.25))
 
           Image("PlotistLogoMark")
@@ -104,7 +104,7 @@ struct ShareReviewCardView: View {
             .opacity(0.5)
 
           Text("Plotwist")
-            .font(.system(size: 12, weight: .semibold))
+            .font(.app(size: 12, weight: .medium))
             .foregroundColor(.white.opacity(0.4))
         }
         .padding(.bottom, 32)
@@ -174,7 +174,7 @@ struct ShareReviewCardView: View {
           .fill(Color.white.opacity(0.15))
           .overlay(
             Text(String(review.user.username.prefix(1)).uppercased())
-              .font(.system(size: size * 0.45, weight: .bold))
+              .font(.app(size: size * 0.45, weight: .medium))
               .foregroundColor(.white.opacity(0.6))
           )
       }
@@ -205,7 +205,7 @@ struct ShareReviewCardView: View {
         .font(.system(size: 11))
         .foregroundColor(Color(hex: "FBBF24"))
       Text(String(format: "%.1f", rating))
-        .font(.system(size: 13, weight: .bold, design: .rounded))
+        .font(.app(size: 13, weight: .medium))
         .foregroundColor(.white)
     }
     .padding(.horizontal, 10)
@@ -222,7 +222,7 @@ struct ShareReviewCardView: View {
         .frame(height: 16)
 
       Text("Plotwist")
-        .font(.system(size: 14, weight: .semibold))
+        .font(.app(size: 14, weight: .medium))
         .foregroundColor(.white)
     }
     .opacity(0.4)

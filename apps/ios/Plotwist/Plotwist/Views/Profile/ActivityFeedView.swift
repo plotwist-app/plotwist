@@ -65,11 +65,11 @@ struct ActivityFeedView: View {
             .padding(.bottom, 4)
 
           Text(strings.activityNoActivity)
-            .font(.headline)
+            .font(.app(.headline, .medium))
             .foregroundColor(.appForegroundAdaptive)
 
           Text(strings.activityEmptySubtitle)
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundColor(.appMutedForegroundAdaptive)
             .multilineTextAlignment(.center)
             .padding(.horizontal, 32)
@@ -158,7 +158,7 @@ struct NetworkActivitySection: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
       Text(strings.activityFriendsActivity)
-        .font(.title3.weight(.bold))
+        .font(.app(.title3, .medium))
         .foregroundColor(.appForegroundAdaptive)
         .padding(.horizontal, 24)
 
@@ -178,11 +178,11 @@ struct NetworkActivitySection: View {
 
             VStack(alignment: .leading, spacing: 2) {
               Text(strings.activityNoFriendsTitle)
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .foregroundColor(.appForegroundAdaptive)
 
               Text(strings.activityNoFriendsSubtitle)
-                .font(.caption)
+                .font(.app(.caption))
                 .foregroundColor(.appMutedForegroundAdaptive)
                 .lineLimit(2)
             }
@@ -263,7 +263,7 @@ struct ActivityItemView: View {
 
       VStack(alignment: .leading, spacing: 5) {
         activityText
-          .font(.subheadline)
+          .font(.app(.subheadline))
           .lineSpacing(2)
           .foregroundColor(.appMutedForegroundAdaptive)
 
@@ -323,7 +323,7 @@ struct ActivityItemView: View {
       .fill(Color.appForegroundAdaptive.opacity(0.1))
       .overlay(
         Text(String(activity.owner.username.prefix(1)).uppercased())
-          .font(.caption.weight(.semibold))
+          .font(.app(.caption, .medium))
           .foregroundColor(.appForegroundAdaptive)
       )
   }
@@ -349,7 +349,7 @@ struct ActivityItemView: View {
   @ViewBuilder
   private var activityText: some View {
     let name = Text(activity.owner.username).fontWeight(.medium).foregroundColor(.appForegroundAdaptive)
-    let time = Text(" · \(activity.relativeTime)").foregroundColor(.appMutedForegroundAdaptive.opacity(0.6))
+    let time = Text("\u{2002}·\u{2002}\(activity.relativeTime)").foregroundColor(.appMutedForegroundAdaptive.opacity(0.6))
 
     switch activity.activityType {
     case "CHANGE_STATUS":

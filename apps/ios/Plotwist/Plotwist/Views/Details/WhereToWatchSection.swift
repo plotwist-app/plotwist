@@ -10,109 +10,44 @@ struct WhereToWatchSection: View {
   let mediaType: String
   var onContentLoaded: ((Bool) -> Void)?
 
-  @State private var providers: WatchProviderCountry?
+  @State private var offers: [WatchOffer] = []
   @State private var isLoading = true
   @State private var hasLoaded = false
   @State private var isExpanded = false
-  
 
-  private var hasAnyProvider: Bool {
-    let flatrate = providers?.flatrate ?? []
-    let rent = providers?.rent ?? []
-    let buy = providers?.buy ?? []
-    return !flatrate.isEmpty || !rent.isEmpty || !buy.isEmpty
-  }
+  private let collapsedLimit = 3
 
-  private var categoryCount: Int {
-    var count = 0
-    if let f = providers?.flatrate, !f.isEmpty { count += 1 }
-    if let r = providers?.rent, !r.isEmpty { count += 1 }
-    if let b = providers?.buy, !b.isEmpty { count += 1 }
-    return count
-  }
-
-  private var effectiveExpanded: Bool {
-    categoryCount <= 1 || isExpanded
+  private var visibleOffers: [WatchOffer] {
+    isExpanded ? offers : Array(offers.prefix(collapsedLimit))
   }
 
   var body: some View {
     Group {
-      if isLoading {
-        VStack(alignment: .leading, spacing: 16) {
-          // Title
-          Text(L10n.current.tabWhereToWatch)
-            .font(.headline)
-            .foregroundColor(.appForegroundAdaptive)
-            .padding(.horizontal, 24)
+      if isLoading || !offers.isEmpty {
+        VStack(alignment: .leading, spacing: 20) {
+          DetailSectionTitle(text: L10n.current.tabWhereToWatch)
 
-          HStack {
-            Spacer()
-            ProgressView()
-            Spacer()
-          }
-          .padding(.vertical, 20)
-        }
-      } else if hasAnyProvider {
-        VStack(alignment: .leading, spacing: 16) {
-          if categoryCount <= 1 {
-            Text(L10n.current.tabWhereToWatch)
-              .font(.headline)
-              .foregroundColor(.appForegroundAdaptive)
-              .padding(.horizontal, 24)
-          } else {
-            Button(action: {
-              withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
-                isExpanded.toggle()
+          VStack(alignment: .leading, spacing: 16) {
+            if isLoading {
+              ForEach(0..<2, id: \.self) { _ in WatchOfferRowSkeleton() }
+            } else {
+              ForEach(visibleOffers) { offer in
+                WatchOfferRow(offer: offer)
+                  .transition(.opacity)
               }
-            }) {
-              HStack(spacing: 8) {
-                Text(L10n.current.tabWhereToWatch)
-                  .font(.headline)
-                  .foregroundColor(.appForegroundAdaptive)
-
-                Image(systemName: "chevron.down")
-                  .font(.system(size: 12, weight: .semibold))
-                  .foregroundColor(.appMutedForegroundAdaptive)
-                  .rotationEffect(.degrees(isExpanded ? 180 : 0))
-
-                Spacer()
-              }
-              .padding(.horizontal, 24)
-            }
-            .buttonStyle(.plain)
-          }
-
-          // Categories
-          VStack(alignment: .leading, spacing: 20) {
-            if let flatrate = providers?.flatrate, !flatrate.isEmpty {
-              ProviderCategoryAnimated(
-                title: L10n.current.stream,
-                providers: flatrate,
-                isExpanded: effectiveExpanded
-              )
-            }
-
-            if let rent = providers?.rent, !rent.isEmpty {
-              ProviderCategoryAnimated(
-                title: L10n.current.rent,
-                providers: rent,
-                isExpanded: effectiveExpanded
-              )
-            }
-
-            if let buy = providers?.buy, !buy.isEmpty {
-              ProviderCategoryAnimated(
-                title: L10n.current.buy,
-                providers: buy,
-                isExpanded: effectiveExpanded
-              )
             }
           }
-          .padding(.horizontal, 24)
+
+          if offers.count > collapsedLimit && !isExpanded {
+            Button {
+              withAnimation(.snap) { isExpanded = true }
+            } label: {
+              DetailMoreLabel(text: "\(L10n.current.showMore) (\(offers.count - collapsedLimit))")
+            }
+            .buttonStyle(DetailPressStyle())
+          }
         }
-      } else {
-        // No providers - show nothing
-        EmptyView()
+        .padding(.horizontal, DetailMetrics.horizontalPadding)
       }
     }
     .task {
@@ -121,23 +56,12 @@ struct WhereToWatchSection: View {
   }
 
   private func loadProviders() async {
-    // Skip if already loaded
-    guard !hasLoaded else {
-      isLoading = false
-      onContentLoaded?(hasAnyProvider)
-      return
-    }
+    guard !hasLoaded else { return }
 
-    // Check cache first
     if let cached = WatchProvidersCache.shared.providers(for: mediaId, mediaType: mediaType) {
-      providers = cached
-      isLoading = false
-      hasLoaded = true
-      onContentLoaded?(hasAnyProvider)
+      finish(with: cached)
       return
     }
-
-    isLoading = true
 
     do {
       let response = try await TMDBService.shared.getWatchProviders(
@@ -146,110 +70,104 @@ struct WhereToWatchSection: View {
       )
       let result = response.results.forLanguage(Language.current) ?? response.results.US
       WatchProvidersCache.shared.setProviders(result, for: mediaId, mediaType: mediaType)
-      providers = result
-      isLoading = false
-      hasLoaded = true
-      onContentLoaded?(hasAnyProvider)
+      finish(with: result)
     } catch {
-      providers = nil
+      finish(with: nil)
+    }
+  }
+
+  private func finish(with providers: WatchProviderCountry?) {
+    withAnimation(.easeOut(duration: 0.25)) {
+      offers = WatchOffer.merge(providers)
       isLoading = false
-      hasLoaded = true
-      onContentLoaded?(false)
     }
+    hasLoaded = true
+    onContentLoaded?(!offers.isEmpty)
   }
 }
 
-// MARK: - Provider Category with Layout Animation
-struct ProviderCategoryAnimated: View {
-  let title: String
-  let providers: [WatchProvider]
-  let isExpanded: Bool
-  
-  private let iconSize: CGFloat = 36
-  private let collapsedSpacing: CGFloat = -16
-  private let expandedSpacing: CGFloat = 6
-  
-  private var displayProviders: [WatchProvider] {
-    providers
-  }
-  
-  var body: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      // Title - stays fixed
-      Text(title.uppercased())
-        .font(.caption.weight(.semibold))
-        .foregroundColor(.appMutedForegroundAdaptive)
-      
-      // Single layout that morphs between states
-      ProviderIconsLayout(
-        providers: displayProviders,
-        allProviders: providers,
-        isExpanded: isExpanded,
-        iconSize: iconSize,
-        collapsedSpacing: collapsedSpacing,
-        expandedSpacing: expandedSpacing
-      )
-    }
-  }
-}
+// MARK: - Offer
 
-// MARK: - Custom Layout for Provider Icons
-struct ProviderIconsLayout: View {
-  let providers: [WatchProvider]
-  let allProviders: [WatchProvider]
-  let isExpanded: Bool
-  let iconSize: CGFloat
-  let collapsedSpacing: CGFloat
-  let expandedSpacing: CGFloat
-  
-  private let cornerRadius: CGFloat = 9
-  
-  var body: some View {
-    let layout = isExpanded 
-      ? AnyLayout(VStackLayout(alignment: .leading, spacing: expandedSpacing))
-      : AnyLayout(HStackLayout(spacing: collapsedSpacing))
-    
-    layout {
-      ForEach(Array(providers.enumerated()), id: \.element.id) { index, provider in
-        HStack(spacing: 10) {
-          ProviderIconView(provider: provider, size: iconSize, cornerRadius: cornerRadius)
-            .zIndex(Double(providers.count - index))
-          
-          if isExpanded {
-            Text(provider.providerName)
-              .font(.subheadline)
-              .foregroundColor(.appForegroundAdaptive)
-            
-            Spacer()
-          }
+/// One service with every way to watch there, instead of one icon per category.
+struct WatchOffer: Identifiable {
+  let provider: WatchProvider
+  var ways: [String]
+
+  var id: Int { provider.providerId }
+
+  static func merge(_ country: WatchProviderCountry?) -> [WatchOffer] {
+    guard let country else { return [] }
+    let strings = L10n.current
+    let categories: [(String, [WatchProvider])] = [
+      (strings.stream, country.flatrate ?? []),
+      (strings.rent, country.rent ?? []),
+      (strings.buy, country.buy ?? []),
+    ]
+
+    var offers: [WatchOffer] = []
+    for (way, providers) in categories {
+      for provider in providers {
+        if let index = offers.firstIndex(where: { $0.id == provider.providerId }) {
+          offers[index].ways.append(way)
+        } else {
+          offers.append(WatchOffer(provider: provider, ways: [way]))
         }
       }
-      
+    }
+
+    // "X with Ads" is the same service as "X" when both are listed.
+    let names = Set(offers.map(\.provider.providerName))
+    return offers.filter { offer in
+      let name = offer.provider.providerName
+      guard name.hasSuffix(" with Ads") else { return true }
+      return !names.contains(String(name.dropLast(" with Ads".count)))
     }
   }
 }
 
-// MARK: - Provider Icon View
-struct ProviderIconView: View {
-  let provider: WatchProvider
-  let size: CGFloat
-  let cornerRadius: CGFloat
-  
+private struct WatchOfferRow: View {
+  let offer: WatchOffer
+
   var body: some View {
-    CachedAsyncImage(url: provider.logoURL) { image in
-      image
-        .resizable()
-        .aspectRatio(contentMode: .fill)
-    } placeholder: {
-      RoundedRectangle(cornerRadius: cornerRadius)
-        .fill(Color.appBorderAdaptive)
+    HStack(spacing: 14) {
+      CachedAsyncImage(url: offer.provider.logoURL) { image in
+        image
+          .resizable()
+          .aspectRatio(contentMode: .fill)
+      } placeholder: {
+        Color.appBorderAdaptive
+      }
+      .frame(width: 44, height: 44)
+      .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.input))
+      .posterBorder(cornerRadius: DesignTokens.CornerRadius.input)
+
+      VStack(alignment: .leading, spacing: 2) {
+        Text(offer.provider.providerName)
+          .font(.app(.callout, .medium))
+          .foregroundColor(.appForegroundAdaptive)
+          .lineLimit(1)
+        Text(offer.ways.joined(separator: "\u{2002}·\u{2002}"))
+          .font(.app(.subheadline))
+          .foregroundColor(.appMutedForegroundAdaptive)
+      }
+
+      Spacer(minLength: 0)
     }
-    .frame(width: size, height: size)
-    .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
-    .overlay(
-      RoundedRectangle(cornerRadius: cornerRadius)
-        .stroke(Color.appBorderAdaptive, lineWidth: 1.5)
-    )
+    .accessibilityElement(children: .combine)
+  }
+}
+
+private struct WatchOfferRowSkeleton: View {
+  var body: some View {
+    HStack(spacing: 14) {
+      RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.input)
+        .fill(Color.appBorderAdaptive)
+        .frame(width: 44, height: 44)
+      RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.badge)
+        .fill(Color.appBorderAdaptive)
+        .frame(width: 150, height: 18)
+      Spacer(minLength: 0)
+    }
   }
 }
 

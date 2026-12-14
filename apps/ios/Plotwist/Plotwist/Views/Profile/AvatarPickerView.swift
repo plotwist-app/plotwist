@@ -98,7 +98,7 @@ struct AvatarPickerView: View {
         Spacer()
         
         Text(headerTitle)
-          .font(.headline)
+          .font(.app(.headline, .medium))
           .foregroundColor(.appForegroundAdaptive)
         
         Spacer()
@@ -135,7 +135,7 @@ struct AvatarPickerView: View {
           .foregroundColor(.appMutedForegroundAdaptive)
         
         TextField(strings.searchTitle, text: $searchText)
-          .font(.subheadline)
+          .font(.app(.subheadline))
           .foregroundColor(.appForegroundAdaptive)
           .autocorrectionDisabled()
           .textInputAutocapitalization(.never)
@@ -169,13 +169,13 @@ struct AvatarPickerView: View {
           } else {
             if !searchText.isEmpty && searchResults.isEmpty {
               Text(strings.noResults)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundColor(.appMutedForegroundAdaptive)
                 .padding(.top, 32)
             } else {
               if searchText.isEmpty && !topRatedMovies.isEmpty {
                 Text(strings.topRated)
-                  .font(.system(size: 11, weight: .medium))
+                  .font(.app(size: 11, weight: .medium))
                   .tracking(1.5)
                   .foregroundColor(.appMutedForegroundAdaptive)
                   .frame(maxWidth: .infinity, alignment: .leading)
@@ -220,20 +220,20 @@ struct AvatarPickerView: View {
       
       VStack(alignment: .leading, spacing: 2) {
         Text(item.displayTitle)
-          .font(.subheadline.weight(.medium))
+          .font(.app(.subheadline, .medium))
           .foregroundColor(.appForegroundAdaptive)
           .lineLimit(1)
         
         HStack(spacing: 6) {
           if let year = item.year {
             Text(year)
-              .font(.caption)
+              .font(.app(.caption))
               .foregroundColor(.appMutedForegroundAdaptive)
           }
           
           if let mediaType = item.mediaType, mediaType != "person" {
             Text(mediaType == "movie" ? strings.movies : strings.tvSeries)
-              .font(.caption)
+              .font(.app(.caption))
               .foregroundColor(.appMutedForegroundAdaptive)
           }
         }
@@ -259,7 +259,7 @@ struct AvatarPickerView: View {
         }
       } else if images.isEmpty {
         Text(strings.noImagesFound)
-          .font(.subheadline)
+          .font(.app(.subheadline))
           .foregroundColor(.appMutedForegroundAdaptive)
           .padding(.top, 48)
       } else {
@@ -357,7 +357,7 @@ struct AvatarPickerView: View {
       VStack(spacing: 8) {
         if let saveError {
           Text(saveError)
-            .font(.caption)
+            .font(.app(.caption))
             .foregroundColor(.appDestructive)
         }
         
@@ -370,7 +370,7 @@ struct AvatarPickerView: View {
                 .tint(.appBackgroundAdaptive)
             }
             Text(isSaving ? strings.avatarSaving : strings.cropAndSave)
-              .font(.system(size: 16, weight: .semibold))
+              .font(.app(size: 16, weight: .medium))
           }
           .foregroundColor(.appBackgroundAdaptive)
           .frame(maxWidth: .infinity)

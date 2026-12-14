@@ -57,7 +57,7 @@ struct EditBadgesView: View {
         Spacer()
 
         Text(L10n.current.badges)
-          .font(.title3.bold())
+          .font(.app(.title3, .medium))
           .foregroundColor(.appForegroundAdaptive)
 
         Spacer()
@@ -83,7 +83,7 @@ struct EditBadgesView: View {
           .padding(.bottom, 12)
 
         Text(badge.name)
-          .font(.subheadline.weight(.semibold))
+          .font(.app(.subheadline, .medium))
           .foregroundColor(.appForegroundAdaptive)
           .multilineTextAlignment(.center)
           .lineLimit(2)

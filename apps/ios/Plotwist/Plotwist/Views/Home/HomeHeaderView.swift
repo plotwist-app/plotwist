@@ -24,22 +24,22 @@ struct HomeHeaderView: View {
       } else if let username {
         if isGuestMode || hasDisplayName {
           (Text("\(greeting), ")
-            .font(.title2.bold())
+            .font(.app(.title, .medium))
             .foregroundColor(.appForegroundAdaptive)
-            + Text("\(username)!")
-            .font(.title2.bold())
+            + Text("\(username)")
+            .font(.app(.title, .medium))
             .foregroundColor(.appForegroundAdaptive))
         } else {
           (Text("\(greeting), ")
-            .font(.title2.bold())
+            .font(.app(.title, .medium))
             .foregroundColor(.appForegroundAdaptive)
-            + Text("@\(username)!")
-            .font(.title2.bold())
+            + Text("@\(username)")
+            .font(.app(.title, .medium))
             .foregroundColor(.appMutedForegroundAdaptive))
         }
       } else {
         Text(greeting)
-          .font(.title2.bold())
+          .font(.app(.title, .medium))
           .foregroundColor(.appForegroundAdaptive)
       }
 
@@ -57,18 +57,22 @@ struct HomeHeaderView: View {
             Image(systemName: "bell")
               .font(.system(size: 20))
               .foregroundColor(.appForegroundAdaptive)
-              .frame(width: 32, height: 32)
+              .frame(width: 44, height: 44)
 
             if recommendationStore.unreadCount > 0 {
               Circle()
                 .fill(Color.appDestructive)
                 .frame(width: 8, height: 8)
-                .offset(x: 2, y: -1)
+                .offset(x: -8, y: 9)
             }
           }
         }
+        .buttonStyle(DetailPressStyle(scale: 0.9))
+        .padding(.trailing, -10)
+        .accessibilityLabel(L10n.current.notifications)
       }
     }
+    .tracking(-0.4)
     .task {
       await recommendationStore.fetchReceived()
     }

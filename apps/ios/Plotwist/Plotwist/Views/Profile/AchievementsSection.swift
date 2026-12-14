@@ -163,7 +163,7 @@ struct AchievementsSection: View {
   private func achievementGroup(title: String, items: [Achievement]) -> some View {
     VStack(alignment: .leading, spacing: 12) {
       Text(title)
-        .font(.subheadline.weight(.semibold))
+        .font(.app(.subheadline, .medium))
         .foregroundColor(.appMutedForegroundAdaptive)
         .textCase(.uppercase)
         .tracking(0.5)
@@ -237,25 +237,25 @@ private struct AchievementsProgressHeader: View {
           .rotationEffect(.degrees(-90))
 
         Text("\(claimedCount)")
-          .font(.system(size: 18, weight: .bold, design: .rounded))
+          .font(.app(size: 18, weight: .medium))
           .foregroundColor(.appForegroundAdaptive)
       }
       .frame(width: 52, height: 52)
 
       VStack(alignment: .leading, spacing: 4) {
         Text("\(claimedCount) \(L10n.current.achOfTotal) \(totalCount)")
-          .font(.body.weight(.semibold))
+          .font(.app(.body, .medium))
           .foregroundColor(.appForegroundAdaptive)
           .contentTransition(.numericText())
 
         if claimableCount > 0 {
           Text("\(claimableCount) \(L10n.current.achReadyToClaim)")
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundColor(.appMutedForegroundAdaptive)
             .contentTransition(.numericText())
         } else {
           Text(L10n.current.achBadgesClaimed)
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundColor(.appMutedForegroundAdaptive)
         }
       }
@@ -278,7 +278,7 @@ private struct ClaimableSpotlightSection: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       Text(L10n.current.achReadyToClaim)
-        .font(.subheadline.weight(.semibold))
+        .font(.app(.subheadline, .medium))
         .foregroundColor(.appMutedForegroundAdaptive)
         .textCase(.uppercase)
         .tracking(0.5)
@@ -312,7 +312,7 @@ private struct ClaimableCard: View {
         .padding(.top, 4)
 
       Text(achievement.name)
-        .font(.caption.weight(.medium))
+        .font(.app(.caption, .medium))
         .foregroundColor(.appForegroundAdaptive)
         .lineLimit(2)
         .multilineTextAlignment(.center)
@@ -320,7 +320,7 @@ private struct ClaimableCard: View {
 
       Button(action: onClaim) {
         Text(L10n.current.claimBadge)
-          .font(.caption.weight(.semibold))
+          .font(.app(.caption, .medium))
           .foregroundColor(.appForegroundAdaptive)
           .padding(.horizontal, 16)
           .padding(.vertical, 10)
@@ -352,7 +352,7 @@ struct ProfileBadgesRow: View {
               AchievementIconView(achievement: badge, size: 14)
 
               Text(badge.name)
-                .font(.caption2.weight(.medium))
+                .font(.app(.caption2, .medium))
                 .foregroundColor(.appForegroundAdaptive)
                 .lineLimit(1)
             }
@@ -406,17 +406,17 @@ struct ClaimCelebrationOverlay: View {
 
         VStack(spacing: 8) {
           Text(L10n.current.badgeUnlocked)
-            .font(.caption.weight(.semibold))
+            .font(.app(.caption, .medium))
             .foregroundColor(.appMutedForegroundAdaptive)
             .textCase(.uppercase)
             .tracking(1.2)
 
           Text(achievement.name)
-            .font(.title2.weight(.bold))
+            .font(.app(.title2, .medium))
             .foregroundColor(.appForegroundAdaptive)
 
           Text(L10n.current.addedToProfile)
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundColor(.appMutedForegroundAdaptive)
         }
         .opacity(showContent ? 1 : 0)
@@ -525,14 +525,14 @@ private struct AchievementCard: View {
   private var textSection: some View {
     VStack(spacing: 5) {
       Text(achievement.name)
-        .font(.body.weight(.semibold))
+        .font(.app(.body, .medium))
         .foregroundColor(.appForegroundAdaptive)
         .multilineTextAlignment(.center)
         .lineLimit(2)
         .fixedSize(horizontal: false, vertical: true)
 
       Text(achievement.description)
-        .font(.caption)
+        .font(.app(.caption))
         .foregroundColor(.appMutedForegroundAdaptive)
         .multilineTextAlignment(.center)
         .lineLimit(2)
@@ -546,7 +546,7 @@ private struct AchievementCard: View {
     } else if achievement.isClaimable, let onClaim {
       Button(action: onClaim) {
         Text(L10n.current.claimBadge)
-          .font(.footnote.weight(.semibold))
+          .font(.app(.footnote, .medium))
           .foregroundColor(.appForegroundAdaptive)
           .frame(maxWidth: .infinity)
           .padding(.vertical, 12)
@@ -569,12 +569,12 @@ private struct AchievementCard: View {
         .frame(height: 8)
 
         Text("\(achievement.current)/\(achievement.target)")
-          .font(.system(size: 11, weight: .semibold).monospacedDigit())
+          .font(.app(size: 11, weight: .medium).monospacedDigit())
           .foregroundColor(.appMutedForegroundAdaptive)
       }
     } else {
       Text("\(achievement.current)/\(achievement.target)")
-        .font(.system(size: 11, weight: .semibold).monospacedDigit())
+        .font(.app(size: 11, weight: .medium).monospacedDigit())
         .foregroundColor(.appMutedForegroundAdaptive)
     }
   }

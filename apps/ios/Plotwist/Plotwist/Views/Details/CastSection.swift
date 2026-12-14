@@ -14,7 +14,9 @@ struct CastSection: View {
   @State private var keyCrew: [KeyCrewMember] = []
   @State private var isLoading = true
   @State private var hasLoaded = false
-  @State private var isExpanded = false
+  @State private var isCrewExpanded = false
+
+  private let collapsedCrewLimit = 3
 
   private static let highlightedJobs: Set<String> = [
     "Director", "Writer", "Screenplay", "Story",
@@ -26,70 +28,61 @@ struct CastSection: View {
     !cast.isEmpty || !keyCrew.isEmpty
   }
 
-  private var subcategoryCount: Int {
-    var count = 0
-    if !cast.isEmpty { count += 1 }
-    if !keyCrew.isEmpty { count += 1 }
-    return count
-  }
-
-  private var effectiveExpanded: Bool {
-    subcategoryCount <= 1 || isExpanded
+  private var visibleCrew: [KeyCrewMember] {
+    isCrewExpanded ? keyCrew : Array(keyCrew.prefix(collapsedCrewLimit))
   }
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 0) {
+    VStack(alignment: .leading, spacing: 20) {
       if isLoading {
         CastSectionSkeleton()
       } else if hasContent {
-        // Title with chevron toggle
-        if subcategoryCount <= 1 {
-          Text(L10n.current.tabCredits)
-            .font(.headline)
-            .foregroundColor(.appForegroundAdaptive)
-            .padding(.horizontal, 24)
-        } else {
-          Button {
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
-              isExpanded.toggle()
-            }
-          } label: {
-            HStack(spacing: 8) {
-              Text(L10n.current.tabCredits)
-                .font(.headline)
-                .foregroundColor(.appForegroundAdaptive)
+        DetailSectionTitle(text: L10n.current.tabCredits)
+          .padding(.horizontal, DetailMetrics.horizontalPadding)
 
-              Image(systemName: "chevron.down")
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundColor(.appMutedForegroundAdaptive)
-                .rotationEffect(.degrees(isExpanded ? 180 : 0))
-
-              Spacer()
+        if !cast.isEmpty {
+          ScrollView(.horizontal, showsIndicators: false) {
+            HStack(alignment: .top, spacing: 12) {
+              ForEach(cast.prefix(15)) { member in
+                NavigationLink {
+                  PersonDetailView(personId: member.id)
+                } label: {
+                  CastCard(member: member)
+                }
+                .buttonStyle(DetailPressStyle())
+              }
             }
-            .padding(.horizontal, 24)
+            .padding(.horizontal, DetailMetrics.horizontalPadding)
           }
-          .buttonStyle(.plain)
         }
 
-        VStack(alignment: .leading, spacing: 20) {
-          if !cast.isEmpty {
-            CreditsCategoryAnimated(
-              title: L10n.current.actors,
-              items: cast.prefix(15).map { CreditsPerson(id: $0.id, name: $0.name, detail: $0.character, profileURL: $0.profileURL) },
-              isExpanded: effectiveExpanded
-            )
-          }
+        if !keyCrew.isEmpty {
+          VStack(spacing: 0) {
+            ForEach(Array(visibleCrew.enumerated()), id: \.element.id) { index, member in
+              NavigationLink {
+                PersonDetailView(personId: member.id)
+              } label: {
+                CrewRow(
+                  member: member,
+                  showsRole: index == 0 || visibleCrew[index - 1].role != member.role)
+              }
+              .buttonStyle(DetailPressStyle())
+              .transition(.opacity)
+            }
 
-          if !keyCrew.isEmpty {
-            CreditsCategoryAnimated(
-              title: L10n.current.technicalCrew,
-              items: keyCrew.map { CreditsPerson(id: $0.id, name: $0.name, detail: $0.role, profileURL: $0.profileURL) },
-              isExpanded: effectiveExpanded
-            )
+            if keyCrew.count > collapsedCrewLimit && !isCrewExpanded {
+              Button {
+                withAnimation(.snap) { isCrewExpanded = true }
+              } label: {
+                DetailMoreLabel(
+                  text: "\(L10n.current.showMore) (\(keyCrew.count - collapsedCrewLimit))")
+              }
+              .buttonStyle(DetailPressStyle())
+              .padding(.top, 12)
+            }
           }
+          .padding(.horizontal, DetailMetrics.horizontalPadding)
         }
-        .padding(.horizontal, 24)
-        .padding(.top, 16)
       }
     }
     .task {
@@ -182,125 +175,66 @@ struct KeyCrewMember: Identifiable {
   let profileURL: URL?
 }
 
-struct CreditsPerson: Identifiable {
-  let id: Int
-  let name: String
-  let detail: String?
-  let profileURL: URL?
-}
+// MARK: - Cast Card
 
-// MARK: - Credits Category (animated collapse/expand)
-
-private struct CreditsCategoryAnimated: View {
-  let title: String
-  let items: [CreditsPerson]
-  let isExpanded: Bool
-
-  private let iconSize: CGFloat = 44
-  private let collapsedSpacing: CGFloat = -18
-  private let expandedSpacing: CGFloat = 6
-  private let cornerRadius: CGFloat = 11
+private struct CastCard: View {
+  let member: CastMember
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
-      Text(title.uppercased())
-        .font(.caption.weight(.semibold))
-        .foregroundColor(.appMutedForegroundAdaptive)
-
-      CreditsIconsLayout(
-        items: items,
-        isExpanded: isExpanded,
-        iconSize: iconSize,
-        collapsedSpacing: collapsedSpacing,
-        expandedSpacing: expandedSpacing,
-        cornerRadius: cornerRadius
-      )
-    }
-  }
-}
-
-// MARK: - Credits Icons Layout (morphs between collapsed/expanded)
-
-private struct CreditsIconsLayout: View {
-  let items: [CreditsPerson]
-  let isExpanded: Bool
-  let iconSize: CGFloat
-  let collapsedSpacing: CGFloat
-  let expandedSpacing: CGFloat
-  let cornerRadius: CGFloat
-
-  private let collapsedLimit = 6
-
-  private var displayItems: [CreditsPerson] {
-    isExpanded ? items : Array(items.prefix(collapsedLimit))
-  }
-
-  var body: some View {
-    let layout = isExpanded
-      ? AnyLayout(VStackLayout(alignment: .leading, spacing: expandedSpacing))
-      : AnyLayout(HStackLayout(spacing: collapsedSpacing))
-
-    layout {
-      ForEach(Array(displayItems.enumerated()), id: \.element.id) { index, person in
-        HStack(spacing: 12) {
-          PersonIconView(profileURL: person.profileURL, size: iconSize, cornerRadius: cornerRadius)
-            .zIndex(Double(items.count - index))
-
-          if isExpanded {
-            NavigationLink {
-              PersonDetailView(personId: person.id)
-            } label: {
-              HStack {
-                Text(person.name)
-                  .font(.subheadline.weight(.medium))
-                  .foregroundColor(.appForegroundAdaptive)
-                  .lineLimit(1)
-
-                Spacer()
-
-                if let detail = person.detail, !detail.isEmpty {
-                  Text(detail)
-                    .font(.subheadline)
-                    .foregroundColor(.appMutedForegroundAdaptive)
-                    .lineLimit(1)
-                }
-              }
-            }
-            .buttonStyle(.plain)
+      CachedAsyncImage(url: member.profileURL) { image in
+        image
+          .resizable()
+          .aspectRatio(contentMode: .fill)
+      } placeholder: {
+        Color.appBorderAdaptive
+          .overlay {
+            Image(systemName: "person.fill")
+              .font(.title2)
+              .foregroundColor(.appMutedForegroundAdaptive)
           }
-        }
       }
-    }
-  }
-}
+      .frame(width: 104, height: 130)
+      .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.input))
 
-// MARK: - Person Icon View
-
-private struct PersonIconView: View {
-  let profileURL: URL?
-  let size: CGFloat
-  let cornerRadius: CGFloat
-
-  var body: some View {
-    CachedAsyncImage(url: profileURL) { image in
-      image
-        .resizable()
-        .aspectRatio(contentMode: .fill)
-    } placeholder: {
-      RoundedRectangle(cornerRadius: cornerRadius)
-        .fill(Color.appBorderAdaptive)
-        .overlay {
-          Image(systemName: "person.fill")
-            .font(.caption2)
+      VStack(alignment: .leading, spacing: 2) {
+        Text(member.name)
+          .font(.app(.subheadline, .medium))
+          .foregroundColor(.appForegroundAdaptive)
+        if let character = member.character, !character.isEmpty {
+          Text(character)
+            .font(.app(.footnote))
             .foregroundColor(.appMutedForegroundAdaptive)
         }
+      }
+      .lineLimit(2)
+      .multilineTextAlignment(.leading)
     }
-    .frame(width: size, height: size)
-    .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
-    .overlay(
-      RoundedRectangle(cornerRadius: cornerRadius)
-        .stroke(Color.appBorderAdaptive, lineWidth: 1.5)
-    )
+    .frame(width: 104, alignment: .leading)
+  }
+}
+
+// MARK: - Crew Row
+
+private struct CrewRow: View {
+  let member: KeyCrewMember
+  /// Consecutive people with the same role show it once.
+  let showsRole: Bool
+
+  var body: some View {
+    HStack(spacing: 12) {
+      Text(member.role)
+        .foregroundColor(.appMutedForegroundAdaptive)
+        .opacity(showsRole ? 1 : 0)
+      Spacer()
+      Text(member.name)
+        .fontWeight(.medium)
+        .foregroundColor(.appForegroundAdaptive)
+    }
+    .font(.app(.callout))
+    .lineLimit(1)
+    .frame(height: 44)
+    .contentShape(Rectangle())
   }
 }
 
@@ -308,30 +242,21 @@ private struct PersonIconView: View {
 
 private struct CastSectionSkeleton: View {
   var body: some View {
-    VStack(alignment: .leading, spacing: 16) {
-      RoundedRectangle(cornerRadius: 4)
+    VStack(alignment: .leading, spacing: 20) {
+      RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.badge)
         .fill(Color.appBorderAdaptive)
-        .frame(width: 100, height: 20)
+        .frame(width: 100, height: 24)
 
-      VStack(alignment: .leading, spacing: 8) {
-        RoundedRectangle(cornerRadius: 3)
-          .fill(Color.appBorderAdaptive)
-          .frame(width: 60, height: 12)
-
-        HStack(spacing: -18) {
-          ForEach(0..<6, id: \.self) { index in
-            RoundedRectangle(cornerRadius: 11)
-              .fill(Color.appBorderAdaptive)
-              .frame(width: 44, height: 44)
-              .overlay(
-                RoundedRectangle(cornerRadius: 11)
-                  .stroke(Color.appBackgroundAdaptive, lineWidth: 2)
-              )
-              .zIndex(Double(6 - index))
-          }
+      HStack(spacing: 12) {
+        ForEach(0..<4, id: \.self) { _ in
+          RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.input)
+            .fill(Color.appBorderAdaptive)
+            .frame(width: 104, height: 130)
         }
       }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .clipped()
     }
-    .padding(.horizontal, 24)
+    .padding(.leading, DetailMetrics.horizontalPadding)
   }
 }

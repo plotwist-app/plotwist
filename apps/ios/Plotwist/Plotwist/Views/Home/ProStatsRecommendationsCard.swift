@@ -26,7 +26,7 @@ struct ProStatsRecommendationsCard: View {
           Image(systemName: "sparkles")
             .font(.system(size: 9))
           Text(strings.generatedByAI)
-            .font(.system(size: 11, weight: .medium))
+            .font(.app(size: 11, weight: .medium))
         }
         .foregroundColor(.appMutedForegroundAdaptive.opacity(0.7))
       }

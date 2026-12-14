@@ -49,7 +49,7 @@ struct HomePosterCard: View {
 struct HomeSectionSkeleton: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
-      // Title skeleton - matches .font(.title3) height
+      // Title skeleton - matches .font(.app(.title3)) height
       RoundedRectangle(cornerRadius: 4)
         .fill(Color.appBorderAdaptive)
         .frame(width: 160, height: 20)

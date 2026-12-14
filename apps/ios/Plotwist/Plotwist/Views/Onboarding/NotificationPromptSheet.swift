@@ -39,12 +39,12 @@ struct NotificationPromptSheet: View {
         // Content
         VStack(spacing: 8) {
           Text(strings.notificationPromptTitle)
-            .font(.title2.bold())
+            .font(.app(.title2, .medium))
             .foregroundColor(.appForegroundAdaptive)
             .multilineTextAlignment(.center)
           
           Text(promptMessage)
-            .font(.body)
+            .font(.app(.body))
             .foregroundColor(.appMutedForegroundAdaptive)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
@@ -57,7 +57,7 @@ struct NotificationPromptSheet: View {
             requestNotificationPermission()
           }) {
             Text(strings.notificationAllow)
-              .font(.headline)
+              .font(.app(.headline, .medium))
               .foregroundColor(.appBackgroundAdaptive)
               .frame(maxWidth: .infinity)
               .frame(height: 56)
@@ -70,7 +70,7 @@ struct NotificationPromptSheet: View {
             onSkip()
           }) {
             Text(strings.onboardingNotNow)
-              .font(.subheadline)
+              .font(.app(.subheadline))
               .foregroundColor(.appMutedForegroundAdaptive)
           }
         }

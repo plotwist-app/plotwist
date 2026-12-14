@@ -19,11 +19,11 @@ struct TrailsTabView: View {
           .foregroundColor(.appMutedForegroundAdaptive)
 
         Text("Trails")
-          .font(.title2.bold())
+          .font(.app(.title2, .medium))
           .foregroundColor(.appForegroundAdaptive)
 
         Text("Coming soon")
-          .font(.subheadline)
+          .font(.app(.subheadline))
           .foregroundColor(.appMutedForegroundAdaptive)
       }
     }

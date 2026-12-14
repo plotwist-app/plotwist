@@ -47,7 +47,7 @@ struct EditThemeView: View {
         Spacer()
 
         Text(strings.theme)
-          .font(.title3.bold())
+          .font(.app(.title3, .medium))
           .foregroundColor(.appForegroundAdaptive)
 
         Spacer()
@@ -76,7 +76,7 @@ struct EditThemeView: View {
               .frame(width: 32)
 
             Text(themeDisplayName(theme))
-              .font(.subheadline)
+              .font(.app(.subheadline))
               .foregroundColor(.appForegroundAdaptive)
 
             Spacer()

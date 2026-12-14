@@ -6,6 +6,7 @@
 import SwiftUI
 
 // MARK: - Reviews Cache
+@MainActor
 class ProfileReviewsCache {
   static let shared = ProfileReviewsCache()
   private init() {}
@@ -47,7 +48,7 @@ struct ProfileReviewsListView: View {
   @State private var reviews: [DetailedReview]
   @State private var isLoading: Bool
   @State private var isLoadingMore = false
-  @State private var error: String?
+  @State private var hasError = false
   @State private var strings = L10n.current
   @State private var currentPage: Int
   @State private var hasMore: Bool
@@ -55,11 +56,6 @@ struct ProfileReviewsListView: View {
   
   private let pageSize = 20
   private let cache = ProfileReviewsCache.shared
-  
-  // Calculate poster width: (screenWidth - 48 padding - 24 grid spacing) / 3
-  private var posterWidth: CGFloat {
-    (UIScreen.main.bounds.width - 48 - 24) / 3
-  }
   
   init(userId: String) {
     self.userId = userId
@@ -80,37 +76,24 @@ struct ProfileReviewsListView: View {
   var body: some View {
     Group {
       if isLoading && reviews.isEmpty {
-        // Loading skeleton
-        VStack(spacing: 16) {
-          ForEach(0..<3, id: \.self) { _ in
-            ProfileReviewSkeletonItem(posterWidth: posterWidth)
-          }
+        VStack(spacing: 0) {
+          ForEach(0..<4, id: \.self) { _ in ProfileReviewSkeletonItem() }
         }
-        .padding(.horizontal, 24)
-        .padding(.top, 16)
       } else if reviews.isEmpty {
-        // Empty state
-        VStack(spacing: 12) {
-          Image(systemName: "star.bubble")
-            .font(.system(size: 48))
-            .foregroundColor(.appMutedForegroundAdaptive)
-            .padding(.bottom, 4)
-          
-          Text(strings.profileNoReviewsTitle)
-            .font(.headline)
-            .foregroundColor(.appForegroundAdaptive)
-          
-          Text(strings.profileNoReviewsSubtitle)
-            .font(.subheadline)
-            .foregroundColor(.appMutedForegroundAdaptive)
-            .multilineTextAlignment(.center)
-            .padding(.horizontal, 32)
+        if hasError {
+          ProfileEmptyState(
+            title: strings.somethingWentWrong,
+            actionTitle: strings.tryAgain,
+            action: { Task { await loadReviews() } }
+          )
+        } else {
+          ProfileEmptyState(
+            title: strings.profileNoReviewsTitle,
+            subtitle: strings.profileNoReviewsSubtitle
+          )
         }
-        .frame(maxWidth: .infinity)
-        .padding(.top, 60)
       } else {
-        // Reviews list - LazyVStack for better performance
-        LazyVStack(spacing: 24) {
+        LazyVStack(spacing: 0) {
           ForEach(reviews) { review in
             NavigationLink {
               AllReviewsView(
@@ -121,9 +104,9 @@ struct ProfileReviewsListView: View {
                 highlightedReviewId: review.id
               )
             } label: {
-              ProfileReviewItem(review: review, posterWidth: posterWidth)
+              ProfileReviewItem(review: review, strings: strings)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(DetailPressStyle())
             .contextMenu {
               Button {
                 reviewToShare = review
@@ -133,27 +116,18 @@ struct ProfileReviewsListView: View {
             }
             .onAppear {
               if review.id == reviews.last?.id && hasMore && !isLoadingMore {
-                Task {
-                  await loadMoreReviews()
-                }
+                Task { await loadMoreReviews() }
               }
             }
           }
-          
-          // Loading more indicator
+
           if isLoadingMore {
-            HStack {
-              Spacer()
-              ProgressView()
-              Spacer()
-            }
-            .padding(.vertical, 16)
+            ProgressView().padding(.vertical, 16)
           }
         }
-        .padding(.horizontal, 24)
-        .padding(.top, 16)
       }
     }
+    .padding(.top, -12)
     .task {
       await loadReviews()
     }
@@ -171,13 +145,7 @@ struct ProfileReviewsListView: View {
   }
   
   private func loadReviews() async {
-    // Skip if already have data in state
-    if !reviews.isEmpty {
-      isLoading = false
-      return
-    }
-    
-    // Try to restore from cache (handles cases where @State init didn't persist cached values)
+    // The cache is dropped after any change to a review, so a hit is always current.
     if let cached = cache.get(userId: userId) {
       reviews = cached.reviews
       hasMore = cached.hasMore
@@ -185,7 +153,8 @@ struct ProfileReviewsListView: View {
       isLoading = false
       return
     }
-    
+
+    hasError = false
     isLoading = true
     defer { isLoading = false }
     
@@ -200,8 +169,7 @@ struct ProfileReviewsListView: View {
       hasMore = response.pagination.hasMore
       cache.set(userId: userId, reviews: reviews, hasMore: hasMore, currentPage: currentPage)
     } catch {
-      self.error = error.localizedDescription
-      reviews = []
+      hasError = true
     }
   }
   
@@ -238,141 +206,104 @@ struct ProfileReviewsListView: View {
 // MARK: - Profile Review Item
 struct ProfileReviewItem: View {
   let review: DetailedReview
-  let posterWidth: CGFloat
-  
-  private var posterHeight: CGFloat {
-    posterWidth * 1.5 // 2:3 aspect ratio
+  let strings: Strings
+
+  /// "T1 E3", or only "T1" when the review is about the whole season.
+  private var place: String? {
+    guard review.mediaType == "TV_SHOW", let season = review.seasonNumber else { return nil }
+    let full = strings.seasonEpisodeShort.replacingOccurrences(of: "%s", with: "\(season)")
+    if let episode = review.episodeNumber {
+      return full.replacingOccurrences(of: "%e", with: "\(episode)")
+    }
+    return full.components(separatedBy: " ").first
   }
-  
+
+  private var details: String {
+    [place, DetailFormat.relative(review.createdAt)].compactMap { $0 }.joined(separator: " · ")
+  }
+
   var body: some View {
-    HStack(alignment: .center, spacing: 12) {
-      // Poster
+    HStack(alignment: .top, spacing: 16) {
       CachedAsyncImage(url: review.posterURL) { image in
         image
           .resizable()
           .aspectRatio(contentMode: .fill)
       } placeholder: {
-        RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.poster)
-          .fill(Color.appBorderAdaptive)
+        Rectangle().fill(Color.appBorderAdaptive)
       }
-      .frame(width: posterWidth, height: posterHeight)
-      .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.poster))
-      .posterBorder()
-      .shadow(color: Color.black.opacity(0.1), radius: 2, x: 0, y: 1)
-      
-      // Content
-      VStack(alignment: .leading, spacing: 8) {
-        // Title + Season badge
-        Group {
-          if let badge = review.seasonBadge {
-            Text(review.title)
-              .font(.headline)
-              .foregroundColor(.appForegroundAdaptive)
-            + Text(" \(badge)")
-              .font(.subheadline)
-              .foregroundColor(.appMutedForegroundAdaptive)
-          } else {
-            Text(review.title)
-              .font(.headline)
-              .foregroundColor(.appForegroundAdaptive)
-          }
-        }
-        .lineLimit(2)
-        
-        // Stars + Date
-        HStack(spacing: 8) {
-          StarRatingView(rating: .constant(review.rating), size: 14, interactive: false)
-          
-          Circle()
-            .fill(Color.appMutedForegroundAdaptive.opacity(0.5))
-            .frame(width: 4, height: 4)
-          
-          Text(review.formattedDate)
-            .font(.subheadline)
+      .frame(width: 72, height: 108)
+      .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.input))
+
+      VStack(alignment: .leading, spacing: 6) {
+        Text(review.title)
+          .font(.app(.body, .medium))
+          .foregroundColor(.appForegroundAdaptive)
+          .lineLimit(2)
+
+        HStack(spacing: 6) {
+          Image(systemName: "star.fill")
+            .font(.system(size: 12))
+            .foregroundColor(.appStarYellow)
+          Text(DetailFormat.rating(review.rating))
+            .font(.app(.subheadline, .medium))
+            .foregroundColor(.appForegroundAdaptive)
+          Text(details)
+            .font(.app(.subheadline))
             .foregroundColor(.appMutedForegroundAdaptive)
+            .lineLimit(1)
         }
-        
-        // Review text
-        if !review.review.isEmpty {
+
+        if review.hasSpoilers && !review.review.isEmpty {
+          Text(strings.containSpoilers)
+            .font(.app(.subheadline))
+            .foregroundColor(.appMutedForegroundAdaptive)
+        } else if !review.review.isEmpty {
           Text(review.review)
-            .font(.subheadline)
-            .foregroundColor(.appMutedForegroundAdaptive)
+            .font(.app(.subheadline))
+            .foregroundColor(.appForegroundAdaptive)
+            .lineSpacing(3)
             .lineLimit(4)
-            .multilineTextAlignment(.leading)
-            .blur(radius: review.hasSpoilers ? 4 : 0)
-            .overlay(
-              review.hasSpoilers
-                ? Text(L10n.current.containSpoilers)
-                    .font(.caption.weight(.medium))
-                    .foregroundColor(.appMutedForegroundAdaptive)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 3)
-                    .background(Color.appInputFilled)
-                    .cornerRadius(4)
-                : nil
-            )
         }
       }
+      .multilineTextAlignment(.leading)
+      .padding(.top, 6)
     }
     .frame(maxWidth: .infinity, alignment: .leading)
+    .padding(.horizontal, DetailMetrics.horizontalPadding)
+    .padding(.vertical, 12)
+    .contentShape(Rectangle())
+    .accessibilityElement(children: .combine)
   }
 }
 
 // MARK: - Skeleton Item
 struct ProfileReviewSkeletonItem: View {
-  let posterWidth: CGFloat
-  
-  private var posterHeight: CGFloat {
-    posterWidth * 1.5 // 2:3 aspect ratio
-  }
-  
   var body: some View {
-    HStack(alignment: .center, spacing: 12) {
-      // Poster skeleton
-      RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.poster)
-        .fill(Color.appBorderAdaptive)
-        .frame(width: posterWidth, height: posterHeight)
-      
-      // Content skeleton
-      VStack(alignment: .leading, spacing: 8) {
-        // Title
-        RoundedRectangle(cornerRadius: 4)
-          .fill(Color.appBorderAdaptive)
-          .frame(width: 180, height: 20)
-        
-        // Stars + Date
-        HStack(spacing: 8) {
-          RoundedRectangle(cornerRadius: 4)
-            .fill(Color.appBorderAdaptive)
-            .frame(width: 80, height: 14)
-          
-          RoundedRectangle(cornerRadius: 4)
-            .fill(Color.appBorderAdaptive)
-            .frame(width: 70, height: 14)
-        }
-        
-        // Review text
-        VStack(alignment: .leading, spacing: 6) {
-          RoundedRectangle(cornerRadius: 4)
-            .fill(Color.appBorderAdaptive)
-            .frame(height: 14)
-          
-          RoundedRectangle(cornerRadius: 4)
-            .fill(Color.appBorderAdaptive)
-            .frame(height: 14)
-          
-          RoundedRectangle(cornerRadius: 4)
-            .fill(Color.appBorderAdaptive)
-            .frame(width: 140, height: 14)
-        }
+    HStack(alignment: .top, spacing: 16) {
+      RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.input)
+        .frame(width: 72, height: 108)
+
+      VStack(alignment: .leading, spacing: 10) {
+        bar(width: 170, height: 16)
+        bar(width: 110, height: 13)
+        bar(width: nil, height: 13)
       }
+      .padding(.top, 8)
     }
+    .foregroundColor(.appBorderAdaptive)
     .frame(maxWidth: .infinity, alignment: .leading)
+    .padding(.horizontal, DetailMetrics.horizontalPadding)
+    .padding(.vertical, 12)
+  }
+
+  private func bar(width: CGFloat?, height: CGFloat) -> some View {
+    RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.badge)
+      .frame(width: width, height: height)
   }
 }
 
 #Preview {
-  NavigationView {
+  NavigationStack {
     ProfileReviewsListView(userId: "test-user-id")
   }
 }

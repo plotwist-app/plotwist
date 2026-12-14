@@ -23,6 +23,7 @@ struct SeasonsListView: View {
   let seasons: [Season]
   let seriesId: Int
   let seriesName: String
+  var backdropURL: URL? = nil
 
   @Environment(\.dismiss) private var dismiss
   @State private var selectedTab: SeasonsTab = .grid
@@ -57,7 +58,7 @@ struct SeasonsListView: View {
           Spacer()
 
           Text(strings.tabSeasons)
-            .font(.headline)
+            .font(.app(.headline, .medium))
             .foregroundColor(.appForegroundAdaptive)
 
           Spacer()
@@ -96,7 +97,9 @@ struct SeasonsListView: View {
     LazyVGrid(columns: columns, spacing: 16) {
       ForEach(seasons) { season in
         NavigationLink {
-          SeasonDetailView(seriesId: seriesId, seriesName: seriesName, season: season, allSeasons: seasons)
+          SeasonDetailView(
+            seriesId: seriesId, seriesName: seriesName, season: season,
+            allSeasons: seasons, backdropURL: backdropURL)
         } label: {
           VStack(alignment: .leading, spacing: 8) {
             CachedAsyncImage(url: season.posterURL) { image in
@@ -113,7 +116,7 @@ struct SeasonsListView: View {
                       .font(.title3)
                       .foregroundColor(.appMutedForegroundAdaptive)
                     Text(season.name)
-                      .font(.caption2)
+                      .font(.app(.caption2))
                       .foregroundColor(.appMutedForegroundAdaptive)
                       .multilineTextAlignment(.center)
                       .lineLimit(2)
@@ -166,7 +169,7 @@ struct SeasonsListView: View {
             .font(.largeTitle)
             .foregroundColor(.appMutedForegroundAdaptive)
           Text("No data available")
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundColor(.appMutedForegroundAdaptive)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -226,7 +229,7 @@ struct SeasonsTabs: View {
         } label: {
           VStack(spacing: 8) {
             Text(tab.displayName(strings: strings))
-              .font(.subheadline.weight(.medium))
+              .font(.app(.subheadline, .medium))
               .foregroundColor(
                 selectedTab == tab
                   ? .appForegroundAdaptive
@@ -255,7 +258,7 @@ struct SeasonsTabs: View {
     .padding(.horizontal, 24)
     .overlay(
       Rectangle()
-        .fill(Color.appBorderAdaptive)
+        .fill(Color.appDividerAdaptive)
         .frame(height: 1),
       alignment: .bottom
     )
@@ -304,7 +307,7 @@ struct LegendItem: View {
         .frame(width: 8, height: 8)
 
       Text(label)
-        .font(.caption2)
+        .font(.app(.caption2))
         .foregroundColor(.appMutedForegroundAdaptive)
     }
   }
@@ -340,13 +343,13 @@ struct SeasonsOverviewTable: View {
     HStack(spacing: 0) {
       // EP column header
       Text("EP")
-        .font(.caption.weight(.bold))
+        .font(.app(.caption, .medium))
         .foregroundColor(.appMutedForegroundAdaptive)
         .frame(width: 44)
         .padding(.vertical, 12)
         .overlay(
           Rectangle()
-            .fill(Color.appBorderAdaptive)
+            .fill(Color.appDividerAdaptive)
             .frame(width: 1),
           alignment: .trailing
         )
@@ -354,7 +357,7 @@ struct SeasonsOverviewTable: View {
       // Season column headers
       ForEach(seasons) { season in
         Text("S\(season.seasonNumber)")
-          .font(.caption.weight(.semibold))
+          .font(.app(.caption, .medium))
           .foregroundColor(.appMutedForegroundAdaptive)
           .frame(maxWidth: .infinity)
           .padding(.vertical, 12)
@@ -363,7 +366,7 @@ struct SeasonsOverviewTable: View {
     .background(Color.appInputFilled)
     .overlay(
       Rectangle()
-        .fill(Color.appBorderAdaptive)
+        .fill(Color.appDividerAdaptive)
         .frame(height: 1),
       alignment: .bottom
     )
@@ -376,14 +379,14 @@ struct SeasonsOverviewTable: View {
         HStack(spacing: 0) {
           // Episode number
           Text("\(episodeNumber)")
-            .font(.caption.weight(.medium))
+            .font(.app(.caption, .medium))
             .foregroundColor(.appMutedForegroundAdaptive)
             .frame(width: 44)
             .padding(.vertical, 10)
             .background(Color.appInputFilled)
             .overlay(
               Rectangle()
-                .fill(Color.appBorderAdaptive)
+                .fill(Color.appDividerAdaptive)
                 .frame(width: 1),
               alignment: .trailing
             )
@@ -399,7 +402,7 @@ struct SeasonsOverviewTable: View {
                 .padding(.vertical, 6)
             } else {
               Text("–")
-                .font(.caption)
+                .font(.app(.caption))
                 .foregroundColor(.appBorderAdaptive)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 10)
@@ -411,7 +414,7 @@ struct SeasonsOverviewTable: View {
         // Divider (except for last row)
         if episodeNumber < maxEpisodes {
           Rectangle()
-            .fill(Color.appBorderAdaptive)
+            .fill(Color.appDividerAdaptive)
             .frame(height: 1)
         }
       }
@@ -435,7 +438,7 @@ struct RatingBadge: View {
 
   var body: some View {
     Text(String(format: "%.1f", rating))
-      .font(.caption.weight(.semibold))
+      .font(.app(.caption, .medium))
       .foregroundColor(ratingColor)
       .padding(.horizontal, 8)
       .padding(.vertical, 4)

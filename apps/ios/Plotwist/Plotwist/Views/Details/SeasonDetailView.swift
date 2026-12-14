@@ -10,31 +10,21 @@ struct SeasonDetailView: View {
   let seriesName: String
   let season: Season
   var allSeasons: [Season]?
+  var backdropURL: URL? = nil
 
-  @Environment(\.dismiss) private var dismiss
   @ObservedObject private var themeManager = ThemeManager.shared
   @State private var seasonDetails: SeasonDetails?
   @State private var isLoading = true
   @State private var userReview: Review?
-  @State private var isLoadingUserReview = false
+  @State private var isLoadingUserReview = AuthService.shared.isAuthenticated
   @State private var showReviewSheet = false
   @State private var reviewsRefreshId = UUID()
-  @State private var hasReviews = false
-  @State private var scrollOffset: CGFloat = 0
-  @State private var initialScrollOffset: CGFloat? = nil
+  @State private var reviewSummary: ReviewSummary?
+  @State private var strings = L10n.current
 
-  // Episodes watched state (shared with header)
   @State private var watchedEpisodes: [UserEpisode] = []
-  @State private var loadingEpisodeIds: Set<Int> = []
+  @State private var isMarkingSeason = false
   @State private var showLoginPrompt = false
-
-  private let scrollThreshold: CGFloat = 20
-  private let navigationHeaderHeight: CGFloat = 64
-
-  private var isScrolled: Bool {
-    guard let initial = initialScrollOffset else { return false }
-    return scrollOffset < initial - scrollThreshold
-  }
 
   private var episodes: [Episode] {
     seasonDetails?.episodes ?? []
@@ -46,126 +36,54 @@ struct SeasonDetailView: View {
     }.count
   }
 
+  private var unwatchedAired: [Episode] {
+    episodes.filter { episode in
+      episode.hasAired
+        && !watchedEpisodes.contains {
+          $0.episodeNumber == episode.episodeNumber && $0.seasonNumber == season.seasonNumber
+        }
+    }
+  }
+
+  private var progressText: String {
+    strings.episodesWatchedCount
+      .replacingOccurrences(of: "%d", with: "\(watchedCount)")
+      .replacingOccurrences(of: "%total", with: "\(episodes.count)")
+  }
+
+  private var metaLines: [String] {
+    let count = "\(season.episodeCount) \(strings.episodes.lowercased())"
+    let facts = [season.year, season.episodeCount > 1 ? count : nil].compactMap { $0 }
+    return [seriesName, facts.joined(separator: "\u{2002}·\u{2002}")].filter { !$0.isEmpty }
+  }
+
   var body: some View {
-    ZStack {
-      Color.appBackgroundAdaptive.ignoresSafeArea()
-
-      ScrollView(showsIndicators: false) {
-        LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
-          // Main content section (not pinned)
-          Section {
-            // Header with poster and info (adjusted for safeAreaInset)
-            SeasonHeaderView(
-              season: season,
-              scrollOffset: $scrollOffset,
-              initialScrollOffset: $initialScrollOffset,
-              topPadding: 24 // Reduced since safeAreaInset handles nav header
-            )
-
-            // Review Button
-            ReviewButton(
-              hasReview: userReview != nil,
-              isLoading: isLoadingUserReview,
-              action: {
-                if AuthService.shared.isAuthenticated {
-                  showReviewSheet = true
-                } else {
-                  showLoginPrompt = true
-                }
-              }
-            )
-            .padding(.horizontal, 24)
-            .padding(.top, 24)
-
-            // Overview
-            if let overview = seasonDetails?.overview ?? season.overview, !overview.isEmpty {
-              Text(overview)
-                .font(.subheadline)
-                .foregroundColor(.appMutedForegroundAdaptive)
-                .lineSpacing(6)
-                .padding(.horizontal, 24)
-                .padding(.top, 20)
-            }
-
-            // Divider before reviews
-            if hasReviews {
-              sectionDivider
-            }
-
-            // Reviews Section
-            SeasonReviewSectionView(
-              seriesId: seriesId,
-              seasonNumber: season.seasonNumber,
-              refreshId: reviewsRefreshId,
-              onEmptyStateTapped: {
-                if AuthService.shared.isAuthenticated {
-                  showReviewSheet = true
-                } else {
-                  showLoginPrompt = true
-                }
-              },
-              onContentLoaded: { hasContent in
-                hasReviews = hasContent
-              }
-            )
-
-            // Divider before episodes (reduced bottom spacing)
-            if !episodes.isEmpty {
-              Rectangle()
-                .fill(Color.appBorderAdaptive.opacity(0.5))
-                .frame(height: 1)
-                .padding(.horizontal, 24)
-                .padding(.top, 24)
-                .padding(.bottom, 8)
-            }
-          }
-
-          // Episodes Section with pinned header
-          if !episodes.isEmpty {
-            Section {
-            EpisodesListView(
-              seriesId: seriesId,
-              seasonNumber: season.seasonNumber,
-              seasonName: season.name,
-              seasonPosterPath: season.posterPath,
-              episodes: episodes,
-              allSeasons: allSeasons,
-              watchedEpisodes: $watchedEpisodes,
-              loadingEpisodeIds: $loadingEpisodeIds,
-              onLoginRequired: { showLoginPrompt = true }
-            )
-
-              Spacer()
-                .frame(height: 80)
-            } header: {
-              EpisodesHeaderView(
-                episodesCount: episodes.count,
-                watchedCount: watchedCount
-              )
-            }
-            .onChange(of: watchedCount) { oldValue, newValue in
-              // Haptic feedback when all episodes are watched
-              if newValue == episodes.count && oldValue < episodes.count && episodes.count > 0 {
-                Haptics.notification(.success)
-              }
-            }
+    DetailScaffold(
+      title: season.name,
+      subtitle: episodes.isEmpty ? seriesName : progressText,
+      heroRatio: 0.34,
+      hero: { _ in DetailHeroImage(url: backdropURL ?? season.posterURL, posterURL: season.posterURL) },
+      content: { _ in content },
+      trailing: { Color.clear.frame(width: 44, height: 44) },
+      actions: {
+        DetailActionButton(
+          title: userReview.map { "\(strings.reviewed)\u{2002}·\u{2002}\(DetailFormat.rating($0.rating))" }
+            ?? strings.review,
+          icon: userReview == nil ? "star" : "star.fill",
+          iconColor: userReview == nil ? nil : .appStarYellow,
+          // Rating only leads once the season is finished.
+          isProminent: userReview == nil && !isLoadingUserReview
+            && !episodes.isEmpty && watchedCount == episodes.count,
+          isLoading: isLoadingUserReview
+        ) {
+          if AuthService.shared.isAuthenticated {
+            showReviewSheet = true
           } else {
-            Spacer()
-              .frame(height: 80)
+            showLoginPrompt = true
           }
         }
       }
-      .coordinateSpace(name: "episodesScroll")
-      .safeAreaInset(edge: .top, spacing: 0) {
-        // Reserve space for navigation header so pinned headers appear below it
-        Color.clear
-          .frame(height: navigationHeaderHeight)
-      }
-
-      // Navigation Header
-      navigationHeader
-    }
-    .navigationBarHidden(true)
+    )
     .preferredColorScheme(themeManager.current.colorScheme)
     .sheet(isPresented: $showReviewSheet) {
       ReviewSheet(
@@ -189,14 +107,29 @@ struct SeasonDetailView: View {
     }
     .loginPrompt(isPresented: $showLoginPrompt) {
       Task {
-        isLoadingUserReview = true
         await loadUserReview()
         await loadWatchedEpisodes()
       }
     }
+    .onReceive(NotificationCenter.default.publisher(for: .languageChanged)) { _ in
+      strings = L10n.current
+    }
+    .onChange(of: watchedCount) { oldValue, newValue in
+      // Only when the last episode is checked, not when the list first loads.
+      if newValue == episodes.count && oldValue == newValue - 1 && !episodes.isEmpty {
+        Haptics.notification(.success)
+        // Marking the whole season has its own message, with undo.
+        if !isMarkingSeason { ToastCenter.shared.show(strings.seasonCompleted) }
+      }
+    }
+    .onReceive(NotificationCenter.default.publisher(for: .watchedEpisodesChanged)) { note in
+      // Changes made here are already on screen; this catches the episode page.
+      guard note.object as? Int == seriesId, !isMarkingSeason else { return }
+      Task { await loadWatchedEpisodes() }
+    }
     .task {
       if AuthService.shared.isAuthenticated {
-        isLoadingUserReview = true
+        isLoadingUserReview = userReview == nil
       }
       await loadSeasonDetails()
       if AuthService.shared.isAuthenticated {
@@ -206,54 +139,81 @@ struct SeasonDetailView: View {
     }
   }
 
-  // MARK: - Section Divider
-  private var sectionDivider: some View {
-    Rectangle()
-      .fill(Color.appBorderAdaptive.opacity(0.5))
-      .frame(height: 1)
-      .padding(.horizontal, 24)
-      .padding(.vertical, 24)
-  }
+  // MARK: - Content
 
-  // MARK: - Navigation Header
-  private var navigationHeader: some View {
-    VStack {
-      HStack {
-        Button {
-          dismiss()
-        } label: {
-          Image(systemName: "chevron.left")
-            .font(.system(size: 18, weight: .semibold))
-            .foregroundColor(.appForegroundAdaptive)
-            .frame(width: 40, height: 40)
+  @ViewBuilder
+  private var content: some View {
+    DetailHeader(title: season.name, lines: metaLines) { EmptyView() }
+
+    if let overview = seasonDetails?.overview ?? season.overview, !overview.isEmpty {
+      DetailDivider()
+      DetailOverview(text: overview, limit: 3)
+    }
+
+    DetailDivider()
+
+    VStack(alignment: .leading, spacing: 20) {
+      VStack(alignment: .leading, spacing: 12) {
+        HStack(alignment: .firstTextBaseline) {
+          DetailSectionTitle(text: strings.episodes)
+          Spacer()
+          if !episodes.isEmpty {
+            Text(progressText)
+              .font(.app(.subheadline))
+              .foregroundColor(.appMutedForegroundAdaptive)
+              .contentTransition(.numericText())
+          }
         }
 
-        Spacer()
+        if !episodes.isEmpty {
+          SegmentedProgressBar(
+            totalSegments: episodes.count,
+            filledSegments: watchedCount
+          )
 
-        Text(seriesName)
-          .font(.headline)
-          .foregroundColor(.appForegroundAdaptive)
-          .lineLimit(1)
-
-        Spacer()
-
-        Color.clear
-          .frame(width: 40, height: 40)
+          if !unwatchedAired.isEmpty {
+            Button(action: markSeason) {
+              DetailMoreLabel(text: strings.markWholeSeason)
+            }
+            .buttonStyle(DetailPressStyle())
+            .disabled(isMarkingSeason)
+            .padding(.top, 8)
+            .transition(.opacity)
+          }
+        }
       }
-      .padding(.horizontal, 16)
-      .padding(.vertical, 12)
-      .background(Color.appBackgroundAdaptive)
-      .overlay(
-        Rectangle()
-          .fill(Color.appBorderAdaptive)
-          .frame(height: 1)
-          .opacity(isScrolled ? 1 : 0),
-        alignment: .bottom
-      )
-      .animation(.easeInOut(duration: 0.2), value: isScrolled)
+      .padding(.horizontal, DetailMetrics.horizontalPadding)
+      .animation(.soft, value: watchedCount)
 
-      Spacer()
+      if isLoading && episodes.isEmpty {
+        EpisodesSkeleton()
+      } else {
+        EpisodesListView(
+          seriesId: seriesId,
+          seasonNumber: season.seasonNumber,
+          seasonName: season.name,
+          seasonPosterPath: season.posterPath,
+          backdropURL: backdropURL,
+          episodes: episodes,
+          allSeasons: allSeasons,
+          watchedEpisodes: $watchedEpisodes,
+          onLoginRequired: { showLoginPrompt = true }
+        )
+      }
     }
+
+    if reviewSummary != nil {
+      DetailDivider()
+    }
+    ReviewSectionView(
+      mediaId: seriesId,
+      mediaType: "tv",
+      seasonNumber: season.seasonNumber,
+      refreshId: reviewsRefreshId,
+      onSummaryLoaded: { summary in
+        withAnimation(.easeOut(duration: 0.25)) { reviewSummary = summary }
+      }
+    )
   }
 
   // MARK: - Load Season Details
@@ -274,7 +234,7 @@ struct SeasonDetailView: View {
 
   // MARK: - Load User Review
   private func loadUserReview() async {
-    isLoadingUserReview = true
+    isLoadingUserReview = userReview == nil
     defer { isLoadingUserReview = false }
 
     do {
@@ -291,72 +251,64 @@ struct SeasonDetailView: View {
   // MARK: - Load Watched Episodes
   private func loadWatchedEpisodes() async {
     do {
-      watchedEpisodes = try await UserEpisodeService.shared.getWatchedEpisodes(tmdbId: seriesId)
+      let saved = try await UserEpisodeService.shared.getWatchedEpisodes(tmdbId: seriesId)
+      // Checks still on their way to the server stay on screen.
+      let pending = watchedEpisodes.filter { local in
+        local.isPending
+          && !saved.contains {
+            $0.seasonNumber == local.seasonNumber && $0.episodeNumber == local.episodeNumber
+          }
+      }
+      watchedEpisodes = saved + pending
     } catch {
-      watchedEpisodes = []
+      // Keeps what is on screen.
     }
   }
-}
 
-// MARK: - Episodes Header View (Sticky)
-struct EpisodesHeaderView: View {
-  let episodesCount: Int
-  let watchedCount: Int
-
-  @State private var isPinned = false
-  
-  // Approximate pinned position: safe area (~50) + nav header (64) + small buffer
-  private let pinnedPositionThreshold: CGFloat = 130
-
-  var body: some View {
-    VStack(spacing: 0) {
-      VStack(spacing: 12) {
-        HStack {
-          Text(L10n.current.episodes)
-            .font(.headline)
-            .foregroundColor(.appForegroundAdaptive)
-
-          Spacer()
-
-          Text(L10n.current.episodesWatchedCount
-            .replacingOccurrences(of: "%d", with: "\(watchedCount)")
-            .replacingOccurrences(of: "%total", with: "\(episodesCount)")
-          )
-          .font(.caption)
-          .foregroundColor(.appMutedForegroundAdaptive)
-        }
-
-        if episodesCount > 0 {
-          SegmentedProgressBar(
-            totalSegments: episodesCount,
-            filledSegments: watchedCount
-          )
-        }
-      }
-      .padding(.horizontal, 24)
-      .padding(.vertical, 12)
-
-      // Bottom border - only when pinned
-      Rectangle()
-        .fill(Color.appBorderAdaptive)
-        .frame(height: 1)
-        .opacity(isPinned ? 1 : 0)
+  // MARK: - Mark Season
+  private func markSeason() {
+    guard AuthService.shared.isAuthenticated else {
+      showLoginPrompt = true
+      return
     }
-    .background(Color.appBackgroundAdaptive)
-    .background(
-      GeometryReader { geo -> Color in
-        DispatchQueue.main.async {
-          let minY = geo.frame(in: .global).minY
-          // Header is pinned when it's at the expected pinned position (top of scroll area)
-          let newPinned = minY <= pinnedPositionThreshold
-          if newPinned != isPinned {
-            isPinned = newPinned
+    let pending = unwatchedAired
+    let before = watchedEpisodes
+    isMarkingSeason = true
+
+    Task {
+      defer { isMarkingSeason = false }
+      async let request = UserEpisodeService.shared.markAsWatched(
+        tmdbId: seriesId, episodes: pending)
+
+      // One check after the other, however long the season is.
+      let step = min(60, 600 / max(1, pending.count))
+      for episode in pending {
+        watchedEpisodes.append(.placeholder(for: episode, seriesId: seriesId))
+        Haptics.selection()
+        try? await Task.sleep(for: .milliseconds(step))
+      }
+
+      do {
+        let saved = try await request
+        await loadWatchedEpisodes()
+        ToastCenter.shared.show(
+          strings.episodesMarked.replacingOccurrences(of: "%d", with: "\(saved.count)"),
+          actionTitle: strings.undo
+        ) {
+          Task {
+            do {
+              try await UserEpisodeService.shared.unmarkAsWatched(
+                ids: saved.map(\.id), tmdbId: seriesId)
+            } catch {
+              ToastCenter.shared.showError()
+            }
           }
         }
-        return Color.clear
+      } catch {
+        watchedEpisodes = before
+        ToastCenter.shared.showError()
       }
-    )
-    .animation(.easeInOut(duration: 0.15), value: isPinned)
+    }
   }
 }
 
@@ -365,7 +317,7 @@ struct SegmentedProgressBar: View {
   let totalSegments: Int
   let filledSegments: Int
   
-  private let segmentHeight: CGFloat = 6
+  private let segmentHeight: CGFloat = 4
   private let segmentSpacing: CGFloat = 2
   
   var body: some View {
@@ -379,7 +331,7 @@ struct SegmentedProgressBar: View {
             RoundedRectangle(cornerRadius: 2)
               .fill(index < filledSegments ? Color.green : Color.appBorderAdaptive)
               .frame(width: segmentWidth, height: segmentHeight)
-              .animation(.easeInOut(duration: 0.2), value: filledSegments)
+              .animation(.soft.delay(Double(index % 12) * 0.012), value: index < filledSegments)
           }
         }
       }
@@ -394,11 +346,15 @@ struct EpisodesListView: View {
   let seasonNumber: Int
   let seasonName: String
   let seasonPosterPath: String?
+  var backdropURL: URL? = nil
   let episodes: [Episode]
   var allSeasons: [Season]?
   @Binding var watchedEpisodes: [UserEpisode]
-  @Binding var loadingEpisodeIds: Set<Int>
   var onLoginRequired: (() -> Void)?
+
+  @State private var openEpisode: Episode?
+  @State private var savingEpisodes: Set<Int> = []
+  @Namespace private var transition
 
   private func isEpisodeWatched(_ episode: Episode) -> Bool {
     watchedEpisodes.contains { $0.episodeNumber == episode.episodeNumber && $0.seasonNumber == seasonNumber }
@@ -423,22 +379,14 @@ struct EpisodesListView: View {
   }
 
   var body: some View {
-    VStack(spacing: 16) {
+    VStack(spacing: 28) {
       ForEach(episodes) { episode in
-        NavigationLink(destination: EpisodeDetailView(
-          seriesId: seriesId,
-          seasonName: seasonName,
-          seasonPosterPath: seasonPosterPath,
-          episode: episode,
-          nextEpisode: getNextEpisode(after: episode),
-          previousEpisode: getPreviousEpisode(before: episode),
-          allEpisodes: episodes,
-          allSeasons: allSeasons
-        )) {
+        Button {
+          openEpisode = episode
+        } label: {
           EpisodeRowView(
             episode: episode,
             isWatched: isEpisodeWatched(episode),
-            isLoading: loadingEpisodeIds.contains(episode.episodeNumber),
             onToggleWatched: {
               if AuthService.shared.isAuthenticated {
                 Task {
@@ -447,113 +395,141 @@ struct EpisodesListView: View {
               } else {
                 onLoginRequired?()
               }
-            }
+            },
+            transition: transition
           )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(DetailPressStyle())
       }
     }
-    .padding(.horizontal, 24)
-    .padding(.top, 16)
+    .padding(.horizontal, DetailMetrics.horizontalPadding)
+    .navigationDestination(isPresented: isEpisodeOpen) {
+      if let openEpisode {
+        EpisodeDetailView(
+          seriesId: seriesId,
+          seasonName: seasonName,
+          seasonPosterPath: seasonPosterPath,
+          episode: openEpisode,
+          nextEpisode: getNextEpisode(after: openEpisode),
+          previousEpisode: getPreviousEpisode(before: openEpisode),
+          allEpisodes: episodes,
+          allSeasons: allSeasons,
+          backdropURL: backdropURL
+        )
+        .navigationTransition(.zoom(sourceID: openEpisode.id, in: transition))
+      }
+    }
+    // Closing the first episode also closes every one stacked on top of it.
+    .onReceive(NotificationCenter.default.publisher(for: .dismissEpisodeToSeason)) { _ in
+      openEpisode = nil
+    }
   }
 
-  private func toggleWatched(_ episode: Episode) async {
-    loadingEpisodeIds.insert(episode.episodeNumber)
-    defer { loadingEpisodeIds.remove(episode.episodeNumber) }
+  private var isEpisodeOpen: Binding<Bool> {
+    Binding(
+      get: { openEpisode != nil },
+      set: { if !$0 { openEpisode = nil } }
+    )
+  }
 
+  /// The check flips at once; the list goes back if the request fails.
+  private func toggleWatched(_ episode: Episode) async {
+    guard !savingEpisodes.contains(episode.episodeNumber) else { return }
+    savingEpisodes.insert(episode.episodeNumber)
+    defer { savingEpisodes.remove(episode.episodeNumber) }
+
+    let before = watchedEpisodes
     if let watchedId = watchedEpisodeId(for: episode) {
+      guard !watchedId.hasPrefix(UserEpisode.pendingPrefix) else { return }
+      watchedEpisodes.removeAll { $0.id == watchedId }
+      Haptics.impact(.light)
       do {
         try await UserEpisodeService.shared.unmarkAsWatched(id: watchedId, tmdbId: seriesId)
-        watchedEpisodes.removeAll { $0.id == watchedId }
-        Haptics.impact(.light)
       } catch {
-        print("Error unmarking episode: \(error)")
+        watchedEpisodes = before
+        ToastCenter.shared.showError()
       }
-    } else {
-      do {
-        let userEpisode = try await UserEpisodeService.shared.markAsWatched(
-          tmdbId: seriesId,
-          seasonNumber: seasonNumber,
-          episodeNumber: episode.episodeNumber,
-          runtime: episode.runtime
-        )
-        watchedEpisodes.append(userEpisode)
-        Haptics.impact(.medium)
-      } catch {
-        print("Error marking episode: \(error)")
+      return
+    }
+
+    let placeholder = UserEpisode.placeholder(for: episode, seriesId: seriesId)
+    watchedEpisodes.append(placeholder)
+    Haptics.impact(.medium)
+    do {
+      let saved = try await UserEpisodeService.shared.markAsWatched(
+        tmdbId: seriesId, episodes: [episode])
+      watchedEpisodes.removeAll { $0.id == placeholder.id }
+      for item in saved where !watchedEpisodes.contains(where: { $0.id == item.id }) {
+        watchedEpisodes.append(item)
+      }
+      offerPrevious(to: episode)
+    } catch {
+      watchedEpisodes.removeAll { $0.id == placeholder.id }
+      ToastCenter.shared.showError()
+    }
+  }
+
+  /// Someone who checks episode 5 has usually watched the four before it.
+  private func offerPrevious(to episode: Episode) {
+    let missing = episodes.filter {
+      $0.episodeNumber < episode.episodeNumber && $0.hasAired && !isEpisodeWatched($0)
+    }
+    guard !missing.isEmpty else { return }
+
+    ToastCenter.shared.show(
+      L10n.current.missingBefore.replacingOccurrences(of: "%d", with: "\(missing.count)"),
+      actionTitle: L10n.current.markAllOfThem
+    ) {
+      Task {
+        let placeholders = missing.map { UserEpisode.placeholder(for: $0, seriesId: seriesId) }
+        watchedEpisodes.append(contentsOf: placeholders)
+        do {
+          let saved = try await UserEpisodeService.shared.markAsWatched(
+            tmdbId: seriesId, episodes: missing)
+          let ids = Set(placeholders.map(\.id))
+          watchedEpisodes.removeAll { ids.contains($0.id) }
+          for item in saved where !watchedEpisodes.contains(where: { $0.id == item.id }) {
+            watchedEpisodes.append(item)
+          }
+          Haptics.notification(.success)
+        } catch {
+          let ids = Set(placeholders.map(\.id))
+          watchedEpisodes.removeAll { ids.contains($0.id) }
+          ToastCenter.shared.showError()
+        }
       }
     }
   }
 }
 
-// MARK: - Season Header View
-struct SeasonHeaderView: View {
-  let season: Season
-  @Binding var scrollOffset: CGFloat
-  @Binding var initialScrollOffset: CGFloat?
-  var topPadding: CGFloat = 80
+extension UserEpisode {
+  static let pendingPrefix = "pending-"
+  var isPending: Bool { id.hasPrefix(Self.pendingPrefix) }
 
-  private var formattedAirDate: String? {
-    guard let airDate = season.airDate else { return nil }
-    let inputFormatter = DateFormatter()
-    inputFormatter.dateFormat = "yyyy-MM-dd"
-    guard let date = inputFormatter.date(from: airDate) else { return nil }
-    
-    let outputFormatter = DateFormatter()
-    outputFormatter.dateFormat = "d 'de' MMMM 'de' yyyy"
-    outputFormatter.locale = Locale(identifier: Language.current.rawValue)
-    return outputFormatter.string(from: date)
+  /// Stands in for a check whose request is still running.
+  static func placeholder(for episode: Episode, seriesId: Int) -> UserEpisode {
+    UserEpisode(
+      id: "\(pendingPrefix)\(episode.id)", userId: "", tmdbId: seriesId,
+      seasonNumber: episode.seasonNumber, episodeNumber: episode.episodeNumber, watchedAt: "")
   }
+}
 
+// MARK: - Episodes Skeleton
+private struct EpisodesSkeleton: View {
   var body: some View {
-    HStack(alignment: .bottom, spacing: 16) {
-      // Poster
-      CachedAsyncImage(url: season.posterURL) { image in
-        image
-          .resizable()
-          .aspectRatio(contentMode: .fill)
-      } placeholder: {
-        RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.poster)
-          .fill(Color.appBorderAdaptive)
-          .overlay(
-            ProgressView()
-              .scaleEffect(0.8)
-          )
-      }
-      .frame(width: 120, height: 180)
-      .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.poster))
-      .posterBorder()
-      .posterShadow()
-
-      // Info
-      VStack(alignment: .leading, spacing: 4) {
-        if let airDate = formattedAirDate {
-          Text(airDate)
-            .font(.caption)
-            .foregroundColor(.appMutedForegroundAdaptive)
+    VStack(spacing: 24) {
+      ForEach(0..<4, id: \.self) { _ in
+        HStack(spacing: 14) {
+          RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.input)
+            .fill(Color.appBorderAdaptive)
+            .frame(width: 112, height: 63)
+          RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.badge)
+            .fill(Color.appBorderAdaptive)
+            .frame(width: 120, height: 16)
+          Spacer(minLength: 0)
         }
-
-        Text(season.name)
-          .font(.title2.bold())
-          .foregroundColor(.appForegroundAdaptive)
       }
-      .padding(.bottom, 8)
-
-      Spacer()
     }
-    .padding(.horizontal, 24)
-    .padding(.top, topPadding)
-    .background(
-      GeometryReader { geo -> Color in
-        DispatchQueue.main.async {
-          let offset = geo.frame(in: .global).minY
-          if initialScrollOffset == nil {
-            initialScrollOffset = offset
-          }
-          scrollOffset = offset
-        }
-        return Color.clear
-      }
-    )
+    .padding(.horizontal, DetailMetrics.horizontalPadding)
   }
 }

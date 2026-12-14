@@ -22,20 +22,20 @@ struct OnboardingWelcomeContent: View {
       
       // Title
       Text(strings.onboardingWelcomeTitle)
-        .font(.system(size: 28, weight: .bold))
+        .font(.app(size: 28, weight: .medium))
         .foregroundColor(.white)
         .padding(.bottom, 8)
       
       // Description
       Text(strings.onboardingWelcomeSubtitle)
-        .font(.subheadline)
+        .font(.app(.subheadline))
         .foregroundColor(.white.opacity(0.7))
         .padding(.bottom, 24)
       
       // CTA Button
       Button(action: onContinue) {
         Text(strings.onboardingGetStarted)
-          .font(.system(size: 16, weight: .semibold))
+          .font(.app(size: 16, weight: .medium))
           .foregroundColor(.black)
           .frame(maxWidth: .infinity)
           .frame(height: 52)
