@@ -50,6 +50,8 @@ struct TogetherReading: Codable {
     let title: String
     let posterPath: String?
     let releaseDate: String?
+    /// References only: the whole group has seen it, so it stays out of the deck.
+    var excluded: Bool? = nil
 
     var id: Int { tmdbId }
     var posterURL: URL? {
@@ -59,6 +61,8 @@ struct TogetherReading: Codable {
   let chips: [String]
   let references: [Pick]
   let picks: [Pick]
+  /// They asked for a series; Together only deals movies for now.
+  var askedForSeries: Bool? = nil
 }
 
 struct TogetherParticipant: Codable, Identifiable, Equatable {

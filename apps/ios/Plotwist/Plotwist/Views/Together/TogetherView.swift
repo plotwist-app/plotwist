@@ -440,9 +440,15 @@ struct TogetherView: View {
                   poster: reading.references.first { chip.localizedCaseInsensitiveContains($0.title) }?
                     .posterURL)
               }
-              ForEach(reading.references) { ref in
+              ForEach(reading.references.filter { $0.excluded == true }) { ref in
                 understoodChip(String(format: strings.tgWordsWithout, ref.title), poster: nil)
               }
+            }
+            if reading.askedForSeries == true {
+              Text(strings.tgWordsMoviesOnly)
+                .font(.app(.subheadline))
+                .foregroundColor(.appMutedForegroundAdaptive)
+                .fixedSize(horizontal: false, vertical: true)
             }
           }
           .transition(.opacity.combined(with: .offset(y: 8)))

@@ -171,8 +171,9 @@ const togetherPickSchema = z.object({
 export const interpretTogetherPromptResponseSchema = {
   200: z.object({
     chips: z.array(z.string()),
-    references: z.array(togetherPickSchema),
+    references: z.array(togetherPickSchema.extend({ excluded: z.boolean() })),
     picks: z.array(togetherPickSchema),
+    askedForSeries: z.boolean(),
   }),
   503: z.object({ message: z.string() }),
 }
