@@ -125,6 +125,7 @@ function loadAIEnvs() {
     OPENAI_API_KEY: z.string(),
     RECOMMENDATION_AI_PROVIDER: z.enum(['openAI', 'llama']).default('openAI'),
     ANTHROPIC_API_KEY: z.string().optional(),
+    TOGETHER_AI_DAILY_LIMIT: z.coerce.number().int().positive().default(1000),
   })
 
   return schema.parse(process.env)

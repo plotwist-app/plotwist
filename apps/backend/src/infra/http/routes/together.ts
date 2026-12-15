@@ -1,4 +1,4 @@
-import type { FastifyInstance } from 'fastify'
+import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { ZodTypeProvider } from 'fastify-type-provider-zod'
 import {
   createTogetherRoomController,
@@ -24,12 +24,26 @@ import {
 
 const TAGS = ['Together']
 
+// Railway's edge sets X-Real-IP to the caller's address; without it (local
+// dev, or another host) fall back to the socket address.
+function clientIp(request: FastifyRequest) {
+  const realIp = request.headers['x-real-ip']
+  const value = Array.isArray(realIp) ? realIp[0] : realIp
+  return value?.split(',')[0]?.trim() || request.ip
+}
+
 export async function togetherRoutes(app: FastifyInstance) {
   app.after(() =>
     app.withTypeProvider<ZodTypeProvider>().route({
       method: 'POST',
       url: '/together/interpret',
-      config: { rateLimit: { max: 20, timeWindow: '1 hour' } },
+      config: {
+        rateLimit: {
+          max: 20,
+          timeWindow: '1 hour',
+          keyGenerator: clientIp,
+        },
+      },
       schema: {
         description:
           'Turn a free-text description into a Together deck (Claude)',

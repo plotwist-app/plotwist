@@ -1,4 +1,5 @@
 import type { FastifyReply, FastifyRequest } from 'fastify'
+import { config } from '@/config'
 import type {
   TogetherParticipant,
   TogetherRoom,
@@ -9,7 +10,10 @@ import { createTogetherRoomService } from '@/domain/services/together/create-roo
 import { createTogetherSwipeService } from '@/domain/services/together/create-swipe'
 import { getTogetherMatchesService } from '@/domain/services/together/get-matches'
 import { getTogetherRoomService } from '@/domain/services/together/get-room'
-import { interpretTogetherPromptService } from '@/domain/services/together/interpret-prompt'
+import {
+  interpretTogetherPromptService,
+  TogetherAIUnavailableError,
+} from '@/domain/services/together/interpret-prompt'
 import { joinTogetherRoomService } from '@/domain/services/together/join-room'
 import {
   createTogetherRoomBodySchema,
@@ -191,6 +195,18 @@ export async function interpretTogetherPromptController(
   reply: FastifyReply
 ) {
   const body = interpretTogetherPromptBodySchema.parse(request.body)
+
+  // A ceiling on Claude calls for the whole app, whatever the caller's IP says.
+  const dayKey = `together:interpret:${new Date().toISOString().slice(0, 10)}`
+  const usedToday = await request.server.redis.incr(dayKey)
+  if (usedToday === 1) await request.server.redis.expire(dayKey, 60 * 60 * 26)
+  if (usedToday > config.intelligence.TOGETHER_AI_DAILY_LIMIT) {
+    const unavailable = new TogetherAIUnavailableError()
+    return reply
+      .status(unavailable.status)
+      .send({ message: unavailable.message })
+  }
+
   const result = await interpretTogetherPromptService(body)
 
   if (result instanceof DomainError) {
