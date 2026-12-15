@@ -1331,7 +1331,11 @@ struct TogetherView: View {
     let language = Language.current.rawValue
     let seen = Set(state.taste?.seen ?? [])
     let swiped = Set(state.swipedIds.filter { $0.mediaType == "MOVIE" }.map(\.tmdbId))
-    let wanted = (state.taste?.wanted ?? []).filter { !swiped.contains($0.tmdbId) }
+    // With the group's own words, a wanted movie leads only if it fits what they asked for.
+    let picks = Set(room.pickIds ?? [])
+    let wanted = (state.taste?.wanted ?? []).filter {
+      !swiped.contains($0.tmdbId) && (picks.isEmpty || picks.contains($0.tmdbId))
+    }
     wantedBy = Dictionary(uniqueKeysWithValues: wanted.map { ($0.tmdbId, $0.participantIds) })
 
     // Movies someone in the room wants to see lead the deck.
