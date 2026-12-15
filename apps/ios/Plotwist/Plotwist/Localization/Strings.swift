@@ -607,7 +607,16 @@ enum L10n {
       ratingOrMore: "%@ or more",
       whereToWatchFilter: "Where to watch",
       showResults: "Show results",
-      clearShort: "Clear"
+      clearShort: "Clear",
+      obWelcomeTitle: "Everything you watch, in one place",
+      obWelcomeSubtitle: "Track episodes, save what you want to see and find the next one.",
+      obHaveAccount: "I already have an account",
+      obTasteTitle: "What have you seen or want to see?",
+      obTasteSubtitle: "Tap three or more. We use this to build your home.",
+      obPickMore: "Pick %d more",
+      obContinueWith: "Continue with %d titles",
+      obSkip: "Skip",
+      obAddedToast: "%d titles in your list"
     ),
     .ptBR: Strings(
       loginLabel: "E-mail ou nome de usuário",
@@ -1195,7 +1204,16 @@ enum L10n {
       ratingOrMore: "%@ ou mais",
       whereToWatchFilter: "Onde assistir",
       showResults: "Mostrar resultados",
-      clearShort: "Limpar"
+      clearShort: "Limpar",
+      obWelcomeTitle: "Tudo o que você assiste, num lugar só",
+      obWelcomeSubtitle: "Marque episódios, guarde o que quer ver e descubra o próximo.",
+      obHaveAccount: "Já tenho conta",
+      obTasteTitle: "O que você já viu ou quer ver?",
+      obTasteSubtitle: "Toque em três ou mais. A gente usa isso para montar seu início.",
+      obPickMore: "Escolha mais %d",
+      obContinueWith: "Continuar com %d títulos",
+      obSkip: "Pular",
+      obAddedToast: "%d títulos na sua lista"
     ),
     .esES: Strings(
       loginLabel: "Correo electrónico o nombre de usuario",
@@ -1783,7 +1801,16 @@ enum L10n {
       ratingOrMore: "%@ o más",
       whereToWatchFilter: "Dónde ver",
       showResults: "Mostrar resultados",
-      clearShort: "Borrar"
+      clearShort: "Borrar",
+      obWelcomeTitle: "Todo lo que ves, en un solo lugar",
+      obWelcomeSubtitle: "Marca episodios, guarda lo que quieres ver y descubre lo siguiente.",
+      obHaveAccount: "Ya tengo cuenta",
+      obTasteTitle: "¿Qué has visto o quieres ver?",
+      obTasteSubtitle: "Toca tres o más. Lo usamos para armar tu inicio.",
+      obPickMore: "Elige %d más",
+      obContinueWith: "Continuar con %d títulos",
+      obSkip: "Omitir",
+      obAddedToast: "%d títulos en tu lista"
     ),
     .frFR: Strings(
       loginLabel: "E-mail ou nom d'utilisateur",
@@ -2371,7 +2398,16 @@ enum L10n {
       ratingOrMore: "%@ ou plus",
       whereToWatchFilter: "Où regarder",
       showResults: "Voir les résultats",
-      clearShort: "Effacer"
+      clearShort: "Effacer",
+      obWelcomeTitle: "Tout ce que vous regardez, au même endroit",
+      obWelcomeSubtitle: "Suivez vos épisodes, gardez ce que vous voulez voir et trouvez la suite.",
+      obHaveAccount: "J’ai déjà un compte",
+      obTasteTitle: "Qu’avez-vous vu ou voulez-vous voir ?",
+      obTasteSubtitle: "Touchez-en trois ou plus. Cela sert à composer votre accueil.",
+      obPickMore: "Encore %d à choisir",
+      obContinueWith: "Continuer avec %d titres",
+      obSkip: "Passer",
+      obAddedToast: "%d titres dans votre liste"
     ),
     .deDE: Strings(
       loginLabel: "E-Mail oder Benutzername",
@@ -2959,7 +2995,16 @@ enum L10n {
       ratingOrMore: "ab %@",
       whereToWatchFilter: "Wo ansehen",
       showResults: "Ergebnisse zeigen",
-      clearShort: "Zurücksetzen"
+      clearShort: "Zurücksetzen",
+      obWelcomeTitle: "Alles, was du schaust, an einem Ort",
+      obWelcomeSubtitle: "Folgen abhaken, Merkliste füllen und das Nächste entdecken.",
+      obHaveAccount: "Ich habe schon ein Konto",
+      obTasteTitle: "Was hast du gesehen oder willst du sehen?",
+      obTasteSubtitle: "Tippe drei oder mehr an. Daraus bauen wir deine Startseite.",
+      obPickMore: "Noch %d wählen",
+      obContinueWith: "Weiter mit %d Titeln",
+      obSkip: "Überspringen",
+      obAddedToast: "%d Titel in deiner Liste"
     ),
     .itIT: Strings(
       loginLabel: "E-mail o nome utente",
@@ -3547,7 +3592,16 @@ enum L10n {
       ratingOrMore: "%@ o più",
       whereToWatchFilter: "Dove guardarlo",
       showResults: "Mostra risultati",
-      clearShort: "Cancella"
+      clearShort: "Cancella",
+      obWelcomeTitle: "Tutto ciò che guardi, in un unico posto",
+      obWelcomeSubtitle: "Segna gli episodi, salva cosa vuoi vedere e scopri il prossimo.",
+      obHaveAccount: "Ho già un account",
+      obTasteTitle: "Cosa hai visto o vuoi vedere?",
+      obTasteSubtitle: "Toccane tre o più. Lo usiamo per creare la tua home.",
+      obPickMore: "Scegline altri %d",
+      obContinueWith: "Continua con %d titoli",
+      obSkip: "Salta",
+      obAddedToast: "%d titoli nella tua lista"
     ),
     .jaJP: Strings(
       loginLabel: "メールアドレスまたはユーザー名",
@@ -4134,7 +4188,16 @@ enum L10n {
       ratingOrMore: "%@以上",
       whereToWatchFilter: "視聴方法",
       showResults: "結果を表示",
-      clearShort: "クリア"
+      clearShort: "クリア",
+      obWelcomeTitle: "観るものすべてを、ひとつの場所に",
+      obWelcomeSubtitle: "エピソードを記録し、観たい作品を保存して、次の一本を見つけよう。",
+      obHaveAccount: "アカウントをお持ちの方",
+      obTasteTitle: "観た作品・観たい作品は？",
+      obTasteSubtitle: "3つ以上タップしてください。ホームづくりに使います。",
+      obPickMore: "あと%d作品",
+      obContinueWith: "%d作品で続ける",
+      obSkip: "スキップ",
+      obAddedToast: "リストに%d作品"
     ),
   ]
 }
@@ -4742,4 +4805,13 @@ struct Strings {
   let whereToWatchFilter: String
   let showResults: String
   let clearShort: String
+  let obWelcomeTitle: String
+  let obWelcomeSubtitle: String
+  let obHaveAccount: String
+  let obTasteTitle: String
+  let obTasteSubtitle: String
+  let obPickMore: String
+  let obContinueWith: String
+  let obSkip: String
+  let obAddedToast: String
 }

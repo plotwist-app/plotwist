@@ -92,13 +92,7 @@ struct HomeView: View {
 
       UITabBar.appearance().standardAppearance = appearance
       UITabBar.appearance().scrollEdgeAppearance = appearance
-      
-      // Show login prompt after a delay if in guest mode with local data
-      if isGuestMode && !onboardingService.hasSeenLoginPrompt && !onboardingService.localSavedTitles.isEmpty {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-          showLoginPrompt = true
-        }
-      }
+
     }
     .safeAreaInset(edge: .bottom) {
       Color.clear.frame(height: 24)
