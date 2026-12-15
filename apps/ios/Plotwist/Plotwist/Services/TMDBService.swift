@@ -378,7 +378,8 @@ class TMDBService {
     releaseDateGte: String? = nil,
     releaseDateLte: String? = nil,
     voteCountGte: Int? = nil,
-    voteAverageGte: Double? = nil
+    voteAverageGte: Double? = nil,
+    runtimeLte: Int? = nil
   ) async throws -> PaginatedResult {
     var urlString =
       "\(baseURL)/discover/movie?language=\(language)&sort_by=\(sortBy)&page=\(page)"
@@ -400,6 +401,9 @@ class TMDBService {
     }
     if let minAverage = voteAverageGte {
       urlString += "&vote_average.gte=\(minAverage)"
+    }
+    if let runtimeLte {
+      urlString += "&with_runtime.lte=\(runtimeLte)"
     }
 
     guard let url = URL(string: urlString) else {

@@ -41,6 +41,8 @@ export const togetherRooms = pgTable(
     watchRegion: varchar('watch_region').notNull().default('BR'),
     maxRuntime: integer('max_runtime'),
     mood: togetherMoodEnum('mood').notNull().default('ANY'),
+    prompt: text('prompt'),
+    pickIds: integer('pick_ids').array().default([]),
     createdAt: timestamp('created_at').defaultNow().notNull(),
   },
   table => ({

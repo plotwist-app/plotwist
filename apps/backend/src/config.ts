@@ -124,6 +124,7 @@ function loadAIEnvs() {
   const schema = z.object({
     OPENAI_API_KEY: z.string(),
     RECOMMENDATION_AI_PROVIDER: z.enum(['openAI', 'llama']).default('openAI'),
+    ANTHROPIC_API_KEY: z.string().optional(),
   })
 
   return schema.parse(process.env)

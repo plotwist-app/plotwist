@@ -5,6 +5,7 @@ import {
   createTogetherSwipeController,
   getTogetherMatchesController,
   getTogetherRoomController,
+  interpretTogetherPromptController,
   joinTogetherRoomController,
 } from '../controllers/together-controller'
 import { verifyOptionalJwt } from '../middlewares/verify-optional-jwt'
@@ -14,6 +15,8 @@ import {
   createTogetherSwipeResponseSchema,
   getTogetherMatchesResponseSchema,
   getTogetherRoomResponseSchema,
+  interpretTogetherPromptBodySchema,
+  interpretTogetherPromptResponseSchema,
   joinTogetherRoomBodySchema,
   togetherCodeParamsSchema,
   togetherSessionResponseSchema,
@@ -22,6 +25,23 @@ import {
 const TAGS = ['Together']
 
 export async function togetherRoutes(app: FastifyInstance) {
+  app.after(() =>
+    app.withTypeProvider<ZodTypeProvider>().route({
+      method: 'POST',
+      url: '/together/interpret',
+      config: { rateLimit: { max: 20, timeWindow: '1 hour' } },
+      schema: {
+        description:
+          'Turn a free-text description into a Together deck (Claude)',
+        tags: TAGS,
+        body: interpretTogetherPromptBodySchema,
+        response: interpretTogetherPromptResponseSchema,
+        operationId: 'interpretTogetherPrompt',
+      },
+      handler: interpretTogetherPromptController,
+    })
+  )
+
   app.after(() =>
     app.withTypeProvider<ZodTypeProvider>().route({
       method: 'POST',

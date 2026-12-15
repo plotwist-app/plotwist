@@ -12,6 +12,8 @@ export type CreateTogetherRoomInput = {
   watchRegion?: string
   maxRuntime?: number | null
   mood?: 'FUN' | 'SUSPENSE' | 'COMFORT' | 'ANY'
+  prompt?: string | null
+  pickIds?: number[]
   hostUserId?: string | null
 }
 
@@ -34,6 +36,8 @@ export async function createTogetherRoomService(
         watchRegion: input.watchRegion ?? 'BR',
         maxRuntime: input.maxRuntime ?? null,
         mood: input.mood ?? 'ANY',
+        prompt: input.prompt?.trim() || null,
+        pickIds: input.pickIds ?? [],
       },
       {
         displayName,

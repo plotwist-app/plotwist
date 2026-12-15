@@ -9,10 +9,12 @@ import { createTogetherRoomService } from '@/domain/services/together/create-roo
 import { createTogetherSwipeService } from '@/domain/services/together/create-swipe'
 import { getTogetherMatchesService } from '@/domain/services/together/get-matches'
 import { getTogetherRoomService } from '@/domain/services/together/get-room'
+import { interpretTogetherPromptService } from '@/domain/services/together/interpret-prompt'
 import { joinTogetherRoomService } from '@/domain/services/together/join-room'
 import {
   createTogetherRoomBodySchema,
   createTogetherSwipeBodySchema,
+  interpretTogetherPromptBodySchema,
   joinTogetherRoomBodySchema,
   togetherCodeParamsSchema,
 } from '../schemas/together'
@@ -36,6 +38,8 @@ function serializeRoom(room: TogetherRoom) {
     watchRegion: room.watchRegion,
     maxRuntime: room.maxRuntime,
     mood: room.mood,
+    prompt: room.prompt ?? null,
+    pickIds: room.pickIds ?? [],
     maxParticipants: MAX_TOGETHER_PARTICIPANTS,
     createdAt: asIso(room.createdAt),
   }
@@ -121,6 +125,7 @@ export async function getTogetherRoomController(
     participants: result.participants.map(serializeParticipant),
     me: result.me,
     swipedIds: result.swipedIds,
+    taste: result.taste,
   })
 }
 
@@ -173,6 +178,20 @@ export async function getTogetherMatchesController(
     code,
     participantToken: token,
   })
+
+  if (result instanceof DomainError) {
+    return reply.status(result.status).send({ message: result.message })
+  }
+
+  return reply.status(200).send(result)
+}
+
+export async function interpretTogetherPromptController(
+  request: FastifyRequest,
+  reply: FastifyReply
+) {
+  const body = interpretTogetherPromptBodySchema.parse(request.body)
+  const result = await interpretTogetherPromptService(body)
 
   if (result instanceof DomainError) {
     return reply.status(result.status).send({ message: result.message })

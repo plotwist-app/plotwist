@@ -10,6 +10,7 @@ struct HomeTabView: View {
   @ObservedObject private var themeManager = ThemeManager.shared
   @ObservedObject var onboardingService = OnboardingService.shared
   @State var strings = L10n.current
+  @State var showTogether = false
   @State var user: User?
   @State var watchingItems: [SearchResult] = []
   @State var watchlistItems: [SearchResult] = []
@@ -161,6 +162,16 @@ struct HomeTabView: View {
 
   // MARK: - Body
 
+  /// Posters for the Together wall: what's out now first, no repeats.
+  private var togetherPosters: [URL] {
+    var seen = Set<String>()
+    return (trendingItems + nowPlayingItems + forYouItems + topRatedItems + watchlistItems)
+      .compactMap(\.posterPath)
+      .filter { seen.insert($0).inserted }
+      .prefix(25)
+      .compactMap { URL(string: "https://image.tmdb.org/t/p/w185\($0)") }
+  }
+
   var body: some View {
     NavigationStack {
       ZStack {
@@ -233,6 +244,7 @@ struct HomeTabView: View {
       await loadData()
     }
     .trackScreen("Home")
+    .fullScreenCover(isPresented: $showTogether) { TogetherView() }
     .onReceive(NotificationCenter.default.publisher(for: .languageChanged)) { _ in
       strings = L10n.current
     }
@@ -396,6 +408,13 @@ struct HomeTabView: View {
       FeaturedHeroSkeleton()
         .padding(.horizontal, 24)
     }
+
+    TogetherEntryCard(
+      title: strings.tgHeadline, pitch: strings.tgPitch, cta: strings.tgStart,
+      posters: togetherPosters
+    ) { showTogether = true }
+    .padding(.horizontal, 24)
+    .padding(.top, 32)
 
     // Watchlist Section
     if showWatchlistSkeleton {
