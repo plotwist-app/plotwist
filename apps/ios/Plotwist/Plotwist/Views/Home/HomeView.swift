@@ -34,12 +34,6 @@ struct HomeView: View {
         Image(systemName: "house.fill")
       }
 
-      Tab(value: 1) {
-        DiscoverTabView()
-      } label: {
-        Image(systemName: "sparkles")
-      }
-
       Tab(value: 3) {
         ProfileTabView()
       } label: {

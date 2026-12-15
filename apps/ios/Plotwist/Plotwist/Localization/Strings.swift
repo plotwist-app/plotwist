@@ -593,7 +593,13 @@ enum L10n {
       collectionEmptyOwn: "Change the status of a title and it will show up in this list.",
       collectionEmptyOther: "This person has nothing in this list yet.",
       hoursWatched: "hours watched",
-      bestReviewTitle: "Best rated"
+      bestReviewTitle: "Best rated",
+      // Explore
+      explore: "Explore",
+      filters: "Filters",
+      trendingNow: "Trending now",
+      nothingWithFilters: "Nothing with these filters",
+      clearFilters: "Clear filters"
     ),
     .ptBR: Strings(
       loginLabel: "E-mail ou nome de usuário",
@@ -1167,7 +1173,13 @@ enum L10n {
       collectionEmptyOwn: "Mude o status de um título para ele aparecer nesta lista.",
       collectionEmptyOther: "Esta pessoa ainda não tem nada nesta lista.",
       hoursWatched: "horas assistidas",
-      bestReviewTitle: "Melhor avaliado"
+      bestReviewTitle: "Melhor avaliado",
+      // Explore
+      explore: "Explorar",
+      filters: "Filtros",
+      trendingNow: "Em alta agora",
+      nothingWithFilters: "Nada com esses filtros",
+      clearFilters: "Limpar filtros"
     ),
     .esES: Strings(
       loginLabel: "Correo electrónico o nombre de usuario",
@@ -1741,7 +1753,13 @@ enum L10n {
       collectionEmptyOwn: "Cambia el estado de un título para que aparezca en esta lista.",
       collectionEmptyOther: "Esta persona aún no tiene nada en esta lista.",
       hoursWatched: "horas vistas",
-      bestReviewTitle: "Mejor valorado"
+      bestReviewTitle: "Mejor valorado",
+      // Explore
+      explore: "Explorar",
+      filters: "Filtros",
+      trendingNow: "En tendencia",
+      nothingWithFilters: "Nada con estos filtros",
+      clearFilters: "Borrar filtros"
     ),
     .frFR: Strings(
       loginLabel: "E-mail ou nom d'utilisateur",
@@ -2315,7 +2333,13 @@ enum L10n {
       collectionEmptyOwn: "Changez le statut d’un titre pour qu’il apparaisse dans cette liste.",
       collectionEmptyOther: "Cette personne n’a encore rien dans cette liste.",
       hoursWatched: "heures regardées",
-      bestReviewTitle: "Le mieux noté"
+      bestReviewTitle: "Le mieux noté",
+      // Explore
+      explore: "Explorer",
+      filters: "Filtres",
+      trendingNow: "Tendances",
+      nothingWithFilters: "Rien avec ces filtres",
+      clearFilters: "Effacer les filtres"
     ),
     .deDE: Strings(
       loginLabel: "E-Mail oder Benutzername",
@@ -2889,7 +2913,13 @@ enum L10n {
       collectionEmptyOwn: "Ändere den Status eines Titels, damit er in dieser Liste erscheint.",
       collectionEmptyOther: "Diese Person hat noch nichts in dieser Liste.",
       hoursWatched: "Stunden gesehen",
-      bestReviewTitle: "Am besten bewertet"
+      bestReviewTitle: "Am besten bewertet",
+      // Explore
+      explore: "Entdecken",
+      filters: "Filter",
+      trendingNow: "Gerade angesagt",
+      nothingWithFilters: "Nichts mit diesen Filtern",
+      clearFilters: "Filter zurücksetzen"
     ),
     .itIT: Strings(
       loginLabel: "E-mail o nome utente",
@@ -3463,7 +3493,13 @@ enum L10n {
       collectionEmptyOwn: "Cambia lo stato di un titolo per farlo apparire in questo elenco.",
       collectionEmptyOther: "Questa persona non ha ancora nulla in questo elenco.",
       hoursWatched: "ore guardate",
-      bestReviewTitle: "Il più votato"
+      bestReviewTitle: "Il più votato",
+      // Explore
+      explore: "Esplora",
+      filters: "Filtri",
+      trendingNow: "Di tendenza",
+      nothingWithFilters: "Niente con questi filtri",
+      clearFilters: "Cancella filtri"
     ),
     .jaJP: Strings(
       loginLabel: "メールアドレスまたはユーザー名",
@@ -4036,7 +4072,13 @@ enum L10n {
       collectionEmptyOwn: "作品のステータスを変更すると、このリストに表示されます。",
       collectionEmptyOther: "このリストにはまだ何もありません。",
       hoursWatched: "時間視聴",
-      bestReviewTitle: "最高評価"
+      bestReviewTitle: "最高評価",
+      // Explore
+      explore: "探す",
+      filters: "フィルター",
+      trendingNow: "いま話題",
+      nothingWithFilters: "この条件では見つかりません",
+      clearFilters: "フィルターをクリア"
     ),
   ]
 }
@@ -4629,4 +4671,11 @@ struct Strings {
   let collectionEmptyOther: String
   let hoursWatched: String
   let bestReviewTitle: String
+
+  // Explore
+  let explore: String
+  let filters: String
+  let trendingNow: String
+  let nothingWithFilters: String
+  let clearFilters: String
 }

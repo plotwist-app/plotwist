@@ -341,7 +341,7 @@ struct SearchTabView: View {
           } else if showRecentSearches {
             recentSearchesView
           } else {
-            emptySearchView
+            exploreView
           }
         }
       }
@@ -360,8 +360,10 @@ struct SearchTabView: View {
         hasAppeared = true
         loadRecentSearches()
       }
-      // Focus the search field whenever the tab appears
-      DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+    }
+    .onReceive(NotificationCenter.default.publisher(for: .navigateToSearch)) { _ in
+      // Opened from a search field elsewhere: go straight to typing.
+      DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
         isSearchFieldFocused = true
       }
     }
@@ -393,19 +395,20 @@ struct SearchTabView: View {
     }
   }
 
-  // MARK: - Empty Search View
-  private var emptySearchView: some View {
-    VStack(spacing: 12) {
-      Spacer()
-      Image(systemName: "magnifyingglass")
-        .font(.system(size: 36))
-        .foregroundColor(.appMutedForegroundAdaptive.opacity(0.5))
-      Text(strings.searchPlaceholder)
-        .font(.app(.subheadline))
-        .foregroundColor(.appMutedForegroundAdaptive)
-      Spacer()
+  // MARK: - Explore (nothing typed)
+  private var exploreView: some View {
+    ScrollView(showsIndicators: false) {
+      VStack(alignment: .leading, spacing: 0) {
+        Text(strings.explore)
+          .screenTitleStyle()
+          .foregroundColor(.appForegroundAdaptive)
+          .padding(.horizontal, 24)
+          .padding(.top, 12)
+          .padding(.bottom, 20)
+        ExploreView()
+      }
     }
-    .frame(maxWidth: .infinity)
+    .scrollDismissesKeyboard(.immediately)
   }
 
   private func submitSearch(query: String) {
