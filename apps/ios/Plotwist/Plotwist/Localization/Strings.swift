@@ -599,7 +599,15 @@ enum L10n {
       filters: "Filters",
       trendingNow: "Trending now",
       nothingWithFilters: "Nothing with these filters",
-      clearFilters: "Clear filters"
+      clearFilters: "Clear filters",
+      filterType: "Type",
+      filterAll: "All",
+      minimumRating: "Minimum TMDB rating",
+      anyRating: "Any",
+      ratingOrMore: "%@ or more",
+      whereToWatchFilter: "Where to watch",
+      showResults: "Show results",
+      clearShort: "Clear"
     ),
     .ptBR: Strings(
       loginLabel: "E-mail ou nome de usuário",
@@ -1179,7 +1187,15 @@ enum L10n {
       filters: "Filtros",
       trendingNow: "Em alta agora",
       nothingWithFilters: "Nada com esses filtros",
-      clearFilters: "Limpar filtros"
+      clearFilters: "Limpar filtros",
+      filterType: "Tipo",
+      filterAll: "Todos",
+      minimumRating: "Nota mínima no TMDB",
+      anyRating: "Qualquer",
+      ratingOrMore: "%@ ou mais",
+      whereToWatchFilter: "Onde assistir",
+      showResults: "Mostrar resultados",
+      clearShort: "Limpar"
     ),
     .esES: Strings(
       loginLabel: "Correo electrónico o nombre de usuario",
@@ -1759,7 +1775,15 @@ enum L10n {
       filters: "Filtros",
       trendingNow: "En tendencia",
       nothingWithFilters: "Nada con estos filtros",
-      clearFilters: "Borrar filtros"
+      clearFilters: "Borrar filtros",
+      filterType: "Tipo",
+      filterAll: "Todos",
+      minimumRating: "Nota mínima en TMDB",
+      anyRating: "Cualquiera",
+      ratingOrMore: "%@ o más",
+      whereToWatchFilter: "Dónde ver",
+      showResults: "Mostrar resultados",
+      clearShort: "Borrar"
     ),
     .frFR: Strings(
       loginLabel: "E-mail ou nom d'utilisateur",
@@ -2339,7 +2363,15 @@ enum L10n {
       filters: "Filtres",
       trendingNow: "Tendances",
       nothingWithFilters: "Rien avec ces filtres",
-      clearFilters: "Effacer les filtres"
+      clearFilters: "Effacer les filtres",
+      filterType: "Type",
+      filterAll: "Tous",
+      minimumRating: "Note TMDB minimale",
+      anyRating: "Toutes",
+      ratingOrMore: "%@ ou plus",
+      whereToWatchFilter: "Où regarder",
+      showResults: "Voir les résultats",
+      clearShort: "Effacer"
     ),
     .deDE: Strings(
       loginLabel: "E-Mail oder Benutzername",
@@ -2919,7 +2951,15 @@ enum L10n {
       filters: "Filter",
       trendingNow: "Gerade angesagt",
       nothingWithFilters: "Nichts mit diesen Filtern",
-      clearFilters: "Filter zurücksetzen"
+      clearFilters: "Filter zurücksetzen",
+      filterType: "Art",
+      filterAll: "Alle",
+      minimumRating: "TMDB-Mindestbewertung",
+      anyRating: "Beliebig",
+      ratingOrMore: "ab %@",
+      whereToWatchFilter: "Wo ansehen",
+      showResults: "Ergebnisse zeigen",
+      clearShort: "Zurücksetzen"
     ),
     .itIT: Strings(
       loginLabel: "E-mail o nome utente",
@@ -3499,7 +3539,15 @@ enum L10n {
       filters: "Filtri",
       trendingNow: "Di tendenza",
       nothingWithFilters: "Niente con questi filtri",
-      clearFilters: "Cancella filtri"
+      clearFilters: "Cancella filtri",
+      filterType: "Tipo",
+      filterAll: "Tutti",
+      minimumRating: "Voto TMDB minimo",
+      anyRating: "Qualsiasi",
+      ratingOrMore: "%@ o più",
+      whereToWatchFilter: "Dove guardarlo",
+      showResults: "Mostra risultati",
+      clearShort: "Cancella"
     ),
     .jaJP: Strings(
       loginLabel: "メールアドレスまたはユーザー名",
@@ -4078,7 +4126,15 @@ enum L10n {
       filters: "フィルター",
       trendingNow: "いま話題",
       nothingWithFilters: "この条件では見つかりません",
-      clearFilters: "フィルターをクリア"
+      clearFilters: "フィルターをクリア",
+      filterType: "種類",
+      filterAll: "すべて",
+      minimumRating: "TMDBの最低評価",
+      anyRating: "指定なし",
+      ratingOrMore: "%@以上",
+      whereToWatchFilter: "視聴方法",
+      showResults: "結果を表示",
+      clearShort: "クリア"
     ),
   ]
 }
@@ -4678,4 +4734,12 @@ struct Strings {
   let trendingNow: String
   let nothingWithFilters: String
   let clearFilters: String
+  let filterType: String
+  let filterAll: String
+  let minimumRating: String
+  let anyRating: String
+  let ratingOrMore: String
+  let whereToWatchFilter: String
+  let showResults: String
+  let clearShort: String
 }

@@ -377,7 +377,8 @@ class TMDBService {
     sortBy: String = "popularity.desc",
     releaseDateGte: String? = nil,
     releaseDateLte: String? = nil,
-    voteCountGte: Int? = nil
+    voteCountGte: Int? = nil,
+    voteAverageGte: Double? = nil
   ) async throws -> PaginatedResult {
     var urlString =
       "\(baseURL)/discover/movie?language=\(language)&sort_by=\(sortBy)&page=\(page)"
@@ -396,6 +397,9 @@ class TMDBService {
     }
     if let minVotes = voteCountGte {
       urlString += "&vote_count.gte=\(minVotes)"
+    }
+    if let minAverage = voteAverageGte {
+      urlString += "&vote_average.gte=\(minAverage)"
     }
 
     guard let url = URL(string: urlString) else {
@@ -431,7 +435,8 @@ class TMDBService {
     sortBy: String = "popularity.desc",
     airDateGte: String? = nil,
     airDateLte: String? = nil,
-    voteCountGte: Int? = nil
+    voteCountGte: Int? = nil,
+    voteAverageGte: Double? = nil
   ) async throws -> PaginatedResult {
     var urlString =
       "\(baseURL)/discover/tv?language=\(language)&sort_by=\(sortBy)&page=\(page)"
@@ -450,6 +455,9 @@ class TMDBService {
     }
     if let minVotes = voteCountGte {
       urlString += "&vote_count.gte=\(minVotes)"
+    }
+    if let minAverage = voteAverageGte {
+      urlString += "&vote_average.gte=\(minAverage)"
     }
 
     guard let url = URL(string: urlString) else {
