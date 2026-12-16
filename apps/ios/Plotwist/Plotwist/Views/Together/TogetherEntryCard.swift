@@ -43,8 +43,10 @@ struct TogetherEntryCard: View {
         .padding(22)
       }
       .frame(height: 210)
-      .background(Color.black)
+      .background(Color.appFeatureCardBackground)
       .clipShape(RoundedRectangle(cornerRadius: 24))
+      .overlay(
+        RoundedRectangle(cornerRadius: 24).strokeBorder(Color.appDividerAdaptive, lineWidth: 1))
       .contentShape(RoundedRectangle(cornerRadius: 24))
     }
     .buttonStyle(DetailPressStyle())

@@ -77,11 +77,29 @@ extension Color {
         : UIColor(hue: 240 / 360, saturation: 0.10, brightness: 0.039, alpha: 1)
     })
 
-  // Dark: --border: 240 3.7% 15.9% (web)
+  /// Raised surfaces: search pill, fields, cards. White in light mode, where a
+  /// shadow lifts them; a lighter gray in dark mode, where a shadow can't.
+  static let appSurfaceAdaptive = Color(
+    UIColor {
+      $0.userInterfaceStyle == .dark
+        ? UIColor(hue: 240 / 360, saturation: 0.06, brightness: 0.12, alpha: 1)
+        : UIColor(hue: 0, saturation: 0, brightness: 1, alpha: 1)
+    })
+
+  /// Feature cards that stand out from the page: black on the light page,
+  /// a raised gray on the dark one (black would vanish there).
+  static let appFeatureCardBackground = Color(
+    UIColor {
+      $0.userInterfaceStyle == .dark
+        ? UIColor(hue: 240 / 360, saturation: 0.06, brightness: 0.14, alpha: 1)
+        : UIColor(hue: 0, saturation: 0, brightness: 0, alpha: 1)
+    })
+
+  // Dark: a step above the web's --border (15.9%) so outlines read on a phone.
   static let appBorderAdaptive = Color(
     UIColor {
       $0.userInterfaceStyle == .dark
-        ? UIColor(hue: 240 / 360, saturation: 0.037, brightness: 0.159, alpha: 1)
+        ? UIColor(hue: 240 / 360, saturation: 0.04, brightness: 0.22, alpha: 1)
         : UIColor(hue: 240 / 360, saturation: 0.059, brightness: 0.90, alpha: 1)
     })
 
@@ -90,7 +108,7 @@ extension Color {
   static let appDividerAdaptive = Color(
     UIColor {
       $0.userInterfaceStyle == .dark
-        ? UIColor(white: 1, alpha: 0.07)
+        ? UIColor(white: 1, alpha: 0.10)
         : UIColor(white: 0, alpha: 0.055)
     })
 
@@ -106,7 +124,7 @@ extension Color {
   static let appInputFilled = Color(
     UIColor {
       $0.userInterfaceStyle == .dark
-        ? UIColor(hue: 240 / 360, saturation: 0.037, brightness: 0.159, alpha: 1)
+        ? UIColor(hue: 240 / 360, saturation: 0.04, brightness: 0.19, alpha: 1)
         : UIColor(red: 243 / 255, green: 244 / 255, blue: 246 / 255, alpha: 1)
     })
 
