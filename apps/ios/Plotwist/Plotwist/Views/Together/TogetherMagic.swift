@@ -6,6 +6,7 @@
 //  gives the room, a fan of posters, and the poster card itself.
 //
 
+import CoreImage
 import SwiftUI
 
 // MARK: - Motion
@@ -59,38 +60,88 @@ extension AnyTransition {
 
 // MARK: - Light from the poster
 
-/// The poster, blurred into the room's light. Changes softly when the poster does.
+/// The poster's colors as light around the edges of the screen, as if the phone glowed.
+/// The middle stays dark. Changes softly when the poster does.
 struct PosterGlow: View {
   let url: URL?
-  var intensity: Double = 0.6
+  var intensity: Double = 0.4
+
+  /// Roughly the corner of the screen, so the light follows the glass.
+  private let screenCorner: CGFloat = 56
+
+  @State private var colors: [Color]?
 
   var body: some View {
-    Color.appBackgroundAdaptive
-      .overlay {
-        ZStack {
-          if let url {
-            CachedAsyncImage(url: url) { image in
-              image.resizable().scaledToFill()
-            } placeholder: {
-              Color.clear
-            }
-            .scaleEffect(1.3)
-            .blur(radius: 90)
-            .saturation(1.5)
-            .opacity(intensity)
-            .id(url)
-            .transition(.opacity)
-          }
-        }
-        .animation(.easeInOut(duration: 0.7), value: url)
+    ZStack {
+      if let colors {
+        LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom)
+          .opacity(intensity)
+          .transition(.opacity)
+          .id(colors.description)
       }
-      .overlay(
-        LinearGradient(
-          colors: [.clear, Color.appBackgroundAdaptive.opacity(0.7)], startPoint: .center,
-          endPoint: .bottom)
-      )
-      .clipped()
-      .ignoresSafeArea()
+    }
+    .animation(.easeInOut(duration: 0.7), value: colors?.description)
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .mask { edgeMask }
+    .allowsHitTesting(false)
+    .ignoresSafeArea()
+    .task(id: url) {
+      guard let url else { colors = nil; return }
+      guard let image = await ImageCache.shared.loadImage(from: url) else { return }
+      let found = await Task.detached(priority: .utility) { PosterLight.colors(of: image) }.value
+      colors = found
+    }
+  }
+
+  /// Opaque at the edges, fading to nothing a little way in.
+  private var edgeMask: some View {
+    ZStack {
+      Rectangle()
+      RoundedRectangle(cornerRadius: screenCorner, style: .continuous)
+        .inset(by: 16)
+        .blur(radius: 20)
+        .blendMode(.destinationOut)
+    }
+    .compositingGroup()
+  }
+}
+
+/// Average color of the top and the bottom of a poster, made bright enough to read as light.
+enum PosterLight {
+  private static let context = CIContext(options: [.workingColorSpace: NSNull()])
+
+  static func colors(of image: UIImage) -> [Color]? {
+    guard let cg = image.cgImage else { return nil }
+    let input = CIImage(cgImage: cg)
+    let extent = input.extent
+    let halves = [
+      CGRect(x: extent.minX, y: extent.midY, width: extent.width, height: extent.height / 2),
+      CGRect(x: extent.minX, y: extent.minY, width: extent.width, height: extent.height / 2),
+    ]
+    let found = halves.compactMap { average(of: input, in: $0) }
+    return found.count == 2 ? found : nil
+  }
+
+  private static func average(of image: CIImage, in rect: CGRect) -> Color? {
+    guard
+      let filter = CIFilter(
+        name: "CIAreaAverage",
+        parameters: [kCIInputImageKey: image, kCIInputExtentKey: CIVector(cgRect: rect)]),
+      let output = filter.outputImage
+    else { return nil }
+    var pixel = [UInt8](repeating: 0, count: 4)
+    context.render(
+      output, toBitmap: &pixel, rowBytes: 4, bounds: CGRect(x: 0, y: 0, width: 1, height: 1),
+      format: .RGBA8, colorSpace: nil)
+    var hue: CGFloat = 0, saturation: CGFloat = 0, brightness: CGFloat = 0, alpha: CGFloat = 0
+    UIColor(
+      red: CGFloat(pixel[0]) / 255, green: CGFloat(pixel[1]) / 255, blue: CGFloat(pixel[2]) / 255,
+      alpha: 1
+    ).getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: &alpha)
+    // A dark poster still gives off some light; a gray one gets a little color back.
+    return Color(
+      hue: Double(hue), saturation: Double(min(1, saturation * 1.4)),
+      brightness: Double(max(brightness, 0.8)))
   }
 }
 

@@ -77,7 +77,7 @@ struct TogetherView: View {
   var body: some View {
     ZStack {
       Color.appBackgroundAdaptive.ignoresSafeArea()
-      PosterGlow(url: light, intensity: 0.55)
+      PosterGlow(url: light)
         .opacity(light == nil ? 0 : 1)
         .animation(.easeInOut(duration: 0.6), value: light)
 
