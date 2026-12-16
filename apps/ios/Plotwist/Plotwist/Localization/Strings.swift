@@ -660,6 +660,9 @@ enum L10n {
       tgWordsUnderstood: "What we understood",
       tgWordsWithout: "no %@ in the deck",
       tgWordsMoviesOnly: "Movies only for now. Here are some in that spirit.",
+      tgWordsListening: "Listening…",
+      tgWordsSpeak: "Speak",
+      tgWordsMicDenied: "To speak, allow the microphone and speech recognition in Settings.",
       tgWordsFailed: "Couldn't make sense of that right now. Try again or pick from the list.",
       tgJoinSub: "Type the code they sent you.",
       tgTapToCopy: "Tap the code to copy",
@@ -1336,6 +1339,9 @@ enum L10n {
       tgWordsUnderstood: "O que a gente entendeu",
       tgWordsWithout: "sem %@ no baralho",
       tgWordsMoviesOnly: "Por enquanto, só filmes. Separamos alguns nessa pegada.",
+      tgWordsListening: "Ouvindo…",
+      tgWordsSpeak: "Falar",
+      tgWordsMicDenied: "Para falar, permita o microfone e o reconhecimento de fala nos Ajustes.",
       tgWordsFailed: "Não deu pra entender agora. Tenta de novo ou escolha da lista.",
       tgJoinSub: "Digite o código que te mandaram.",
       tgTapToCopy: "Toque no código para copiar",
@@ -2012,6 +2018,9 @@ enum L10n {
       tgWordsUnderstood: "Lo que entendimos",
       tgWordsWithout: "sin %@ en el mazo",
       tgWordsMoviesOnly: "Por ahora, solo películas. Elegimos algunas con ese espíritu.",
+      tgWordsListening: "Escuchando…",
+      tgWordsSpeak: "Hablar",
+      tgWordsMicDenied: "Para hablar, permite el micrófono y el reconocimiento de voz en Ajustes.",
       tgWordsFailed: "No pudimos entenderlo ahora. Prueba otra vez o elige de la lista.",
       tgJoinSub: "Escribe el código que te enviaron.",
       tgTapToCopy: "Toca el código para copiarlo",
@@ -2688,6 +2697,9 @@ enum L10n {
       tgWordsUnderstood: "Ce qu'on a compris",
       tgWordsWithout: "sans %@ dans le paquet",
       tgWordsMoviesOnly: "Que des films pour l'instant. En voici dans le même esprit.",
+      tgWordsListening: "J'écoute…",
+      tgWordsSpeak: "Parler",
+      tgWordsMicDenied: "Pour parler, autorisez le micro et la reconnaissance vocale dans Réglages.",
       tgWordsFailed: "Impossible de comprendre pour l'instant. Réessayez ou choisissez dans la liste.",
       tgJoinSub: "Saisissez le code qu'on vous a envoyé.",
       tgTapToCopy: "Touchez le code pour le copier",
@@ -3364,6 +3376,9 @@ enum L10n {
       tgWordsUnderstood: "Was wir verstanden haben",
       tgWordsWithout: "ohne %@ im Stapel",
       tgWordsMoviesOnly: "Vorerst nur Filme. Hier sind welche in diesem Stil.",
+      tgWordsListening: "Ich höre zu…",
+      tgWordsSpeak: "Sprechen",
+      tgWordsMicDenied: "Erlaube Mikrofon und Spracherkennung in den Einstellungen, um zu sprechen.",
       tgWordsFailed: "Das hat gerade nicht geklappt. Versucht es noch mal oder wählt aus der Liste.",
       tgJoinSub: "Gib den Code ein, den du bekommen hast.",
       tgTapToCopy: "Tippe auf den Code, um ihn zu kopieren",
@@ -4040,6 +4055,9 @@ enum L10n {
       tgWordsUnderstood: "Cosa abbiamo capito",
       tgWordsWithout: "senza %@ nel mazzo",
       tgWordsMoviesOnly: "Per ora solo film. Eccone alcuni con lo stesso spirito.",
+      tgWordsListening: "Ti ascolto…",
+      tgWordsSpeak: "Parla",
+      tgWordsMicDenied: "Per parlare, consenti microfono e riconoscimento vocale in Impostazioni.",
       tgWordsFailed: "Non siamo riusciti a capire ora. Riprova o scegli dalla lista.",
       tgJoinSub: "Inserisci il codice che ti hanno mandato.",
       tgTapToCopy: "Tocca il codice per copiarlo",
@@ -4715,6 +4733,9 @@ enum L10n {
       tgWordsUnderstood: "わかったこと",
       tgWordsWithout: "%@はデッキに入れない",
       tgWordsMoviesOnly: "今は映画だけ。その雰囲気に合う作品を選びました。",
+      tgWordsListening: "聞いています…",
+      tgWordsSpeak: "話す",
+      tgWordsMicDenied: "話すには、設定でマイクと音声認識を許可してください。",
       tgWordsFailed: "今はうまく読み取れませんでした。もう一度試すか、リストから選んでください。",
       tgJoinSub: "届いたコードを入力してください。",
       tgTapToCopy: "コードをタップしてコピー",
@@ -5410,6 +5431,9 @@ struct Strings {
   let tgWordsUnderstood: String
   let tgWordsWithout: String
   let tgWordsMoviesOnly: String
+  let tgWordsListening: String
+  let tgWordsSpeak: String
+  let tgWordsMicDenied: String
   let tgWordsFailed: String
   let tgJoinSub: String
   let tgTapToCopy: String
