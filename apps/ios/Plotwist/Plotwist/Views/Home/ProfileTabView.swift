@@ -181,6 +181,7 @@ struct ProfileTabView: View {
       numbers: $numbers,
       isLoadingNumbers: isLoadingNumbers,
       strings: strings,
+      largeTitle: strings.profile,
       onUserSelected: { selectedFollowerUser = $0 },
       onRefresh: refresh,
       barLeading: { EmptyView() },
