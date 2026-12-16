@@ -60,29 +60,32 @@ extension AnyTransition {
 
 // MARK: - Light from the poster
 
-/// The poster's colors as light around the edges of the screen, as if the phone glowed.
-/// The middle stays dark. Changes softly when the poster does.
+/// The poster's colors as a soft light rising from the bottom of the screen, the way
+/// a voice screen glows while it listens. The rest stays dark. Changes softly with the poster.
 struct PosterGlow: View {
   let url: URL?
-  var intensity: Double = 0.4
-
-  /// Roughly the corner of the screen, so the light follows the glass.
-  private let screenCorner: CGFloat = 56
+  var intensity: Double = 0.55
 
   @State private var colors: [Color]?
 
   var body: some View {
-    ZStack {
-      if let colors {
-        LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom)
-          .opacity(intensity)
-          .transition(.opacity)
-          .id(colors.description)
+    GeometryReader { proxy in
+      let size = proxy.size
+      ZStack {
+        if let colors {
+          Ellipse()
+            .fill(LinearGradient(colors: colors, startPoint: .leading, endPoint: .trailing))
+            .frame(width: size.width * 1.6, height: size.height * 0.5)
+            .position(x: size.width / 2, y: size.height * 1.02)
+            .blur(radius: 70)
+            .opacity(intensity)
+            .transition(.opacity)
+            .id(colors.description)
+        }
       }
+      .frame(width: size.width, height: size.height)
     }
     .animation(.easeInOut(duration: 0.7), value: colors?.description)
-    .frame(maxWidth: .infinity, maxHeight: .infinity)
-    .mask { edgeMask }
     .allowsHitTesting(false)
     .ignoresSafeArea()
     .task(id: url) {
@@ -91,18 +94,6 @@ struct PosterGlow: View {
       let found = await Task.detached(priority: .utility) { PosterLight.colors(of: image) }.value
       colors = found
     }
-  }
-
-  /// Opaque at the edges, fading to nothing a little way in.
-  private var edgeMask: some View {
-    ZStack {
-      Rectangle()
-      RoundedRectangle(cornerRadius: screenCorner, style: .continuous)
-        .inset(by: 16)
-        .blur(radius: 20)
-        .blendMode(.destinationOut)
-    }
-    .compositingGroup()
   }
 }
 

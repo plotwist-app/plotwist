@@ -223,6 +223,8 @@ struct TogetherView: View {
           stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.4)],
           startPoint: .top, endPoint: .bottom
         )
+        // Over a poster's light the buttons sit in the glow, not on a black band.
+        .opacity(light == nil ? 1 : 0)
         .ignoresSafeArea())
   }
 
