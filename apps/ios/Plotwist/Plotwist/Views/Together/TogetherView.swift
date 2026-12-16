@@ -982,8 +982,8 @@ struct TogetherView: View {
     .accessibilityLabel(label.capitalized)
   }
 
-  /// Name, year and why it's here, under the card. Always two lines tall for the
-  /// title, so the buttons never move between a short and a long one.
+  /// Name and year, runtime and genre, then why it's here as a gray badge. A fixed
+  /// height, so the buttons never move between a short and a long title.
   private func cardInfo(_ movie: SearchResult) -> some View {
     VStack(spacing: 6) {
       titleWithYear(movie.displayTitle, date: movie.releaseDate)
@@ -996,25 +996,28 @@ struct TogetherView: View {
       Label(reason(for: movie), systemImage: wantedBy[movie.id]?.isEmpty == false ? "heart.fill" : "star.fill")
         .font(.app(.subheadline, .medium))
         .foregroundColor(.appForegroundAdaptive)
-        .padding(.top, 6)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 7)
+        .background(Capsule().fill(Color.appInputFilled))
+        .padding(.top, 10)
     }
     .padding(.horizontal, 32)
     .frame(maxWidth: .infinity)
-    .frame(height: 132, alignment: .top)
-    .padding(.top, 22)
+    // Centered between the card and the buttons, so a one-line title doesn't leave
+    // a hole above the buttons; the buttons still never move.
+    .frame(height: 150, alignment: .center)
+    .padding(.top, 8)
     .id(movie.id)
     .transition(.opacity)
     .animation(.soft, value: facts[movie.id])
   }
 
-  /// The name with its year right after it, lighter, in the same line of text.
+  /// The name with its year after it in parentheses, in the same type: "Clube da Luta (1999)".
   private func titleWithYear(_ title: String, date: String?) -> some View {
     let year = date.map { String($0.prefix(4)) } ?? ""
-    let yearText = Text(year.isEmpty ? "" : "\u{00A0}\(year)")
-      .font(.app(size: 24, weight: .regular))
-      .foregroundStyle(Color.appMutedForegroundAdaptive)
-    return Text("\(Text(title).foregroundStyle(Color.appForegroundAdaptive))\(yearText)")
+    return Text(year.isEmpty ? title : "\(title)\u{00A0}(\(year))")
       .font(.app(size: 24, weight: .medium))
+      .foregroundColor(.appForegroundAdaptive)
       .multilineTextAlignment(.center)
       .lineLimit(2)
   }
