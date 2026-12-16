@@ -47,17 +47,19 @@ struct EditProfileView: View {
       Color.appBackgroundAdaptive.ignoresSafeArea()
 
       ScrollView(showsIndicators: false) {
+        // Each section is type-erased: the full nested type of this screen
+        // overflowed the stack when Swift decoded it in Release builds.
         VStack(alignment: .leading, spacing: 0) {
-          profilePictureSection
+          AnyView(profilePictureSection)
 
-          group(strings.information) { informationRows }
+          AnyView(group(strings.information) { informationRows })
           DetailDivider()
-          group(strings.preferences) { preferenceRows }
+          AnyView(group(strings.preferences) { preferenceRows })
           DetailDivider()
-          group(strings.settings) { settingsRows }
+          AnyView(group(strings.settings) { settingsRows })
           DetailDivider()
-          accountRows
-          debugSection
+          AnyView(accountRows)
+          AnyView(debugSection)
         }
         .padding(.bottom, 100)
       }

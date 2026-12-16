@@ -33,6 +33,8 @@ struct TogetherView: View {
   @State private var reading: TogetherReading?
   @State private var interpreting = false
   @FocusState private var promptFocused: Bool
+  @State private var dictation = SpeechDictation()
+  @State private var promptBeforeDictation = ""
   private var trimmedPrompt: String { prompt.trimmingCharacters(in: .whitespacesAndNewlines) }
   @State private var busy = false
   @State private var picked = false
@@ -334,15 +336,21 @@ struct TogetherView: View {
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { go(.time) }
           } trailing: {
-            HStack(spacing: 4) {
-              ForEach(moodPosters[m] ?? [], id: \.self) { url in
+            // Overlapping, so each poster can be big enough to recognize.
+            HStack(spacing: -26) {
+              ForEach(Array((moodPosters[m] ?? []).enumerated()), id: \.element) { i, url in
                 CachedAsyncImage(url: url) { image in
                   image.resizable().scaledToFill()
                 } placeholder: {
                   Color.appInputFilled
                 }
-                .frame(width: 40, height: 60)
-                .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.badge))
+                .frame(width: 56, height: 84)
+                .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.thumbnail))
+                .overlay(
+                  RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.thumbnail)
+                    .strokeBorder(Color.appBackgroundAdaptive, lineWidth: 1.5))
+                .rotationEffect(.degrees(Double(i - 1) * 4))
+                .zIndex(Double(i))
               }
             }
           }
@@ -353,9 +361,9 @@ struct TogetherView: View {
           go(.words)
         } trailing: {
           Image(systemName: "sparkles")
-            .font(.system(size: 22, weight: .medium))
+            .font(.system(size: 19, weight: .medium))
             .foregroundColor(.appForegroundAdaptive)
-            .frame(width: 60, height: 60)
+            .frame(width: 52, height: 52)
             .background(Circle().fill(Color.appInputFilled))
         }
       }
@@ -373,19 +381,19 @@ struct TogetherView: View {
       HStack(spacing: 16) {
         VStack(alignment: .leading, spacing: 2) {
           Text(title)
-            .font(.app(size: 26, weight: .medium))
+            .font(.app(size: 20, weight: .medium))
             .foregroundColor(.appForegroundAdaptive)
             .lineLimit(1)
-            .minimumScaleFactor(0.8)
+            .minimumScaleFactor(0.85)
           Text(sub)
             .font(.app(.subheadline))
             .foregroundColor(.appMutedForegroundAdaptive)
             .lineLimit(1)
         }
         Spacer(minLength: 8)
-        trailing().frame(width: 128, alignment: .trailing)
+        trailing().frame(width: 124, alignment: .trailing)
       }
-      .frame(height: 96)
+      .frame(height: 104)
       .contentShape(Rectangle())
     }
     .buttonStyle(DetailPressStyle())
@@ -397,36 +405,7 @@ struct TogetherView: View {
   private var wordsView: some View {
     page(.back(.vibe), title: strings.tgWordsRow, subtitle: strings.tgWordsSub) {
       VStack(alignment: .leading, spacing: 28) {
-        HStack(alignment: .bottom, spacing: 10) {
-          TextField(strings.tgWordsPlaceholder, text: $prompt, axis: .vertical)
-            .font(.app(.body))
-            .foregroundColor(.appForegroundAdaptive)
-            .lineLimit(3...6)
-            .focused($promptFocused)
-          Button {
-            Task { await interpret() }
-          } label: {
-            ZStack {
-              if interpreting {
-                ProgressView().tint(.appBackgroundAdaptive).scaleEffect(0.8)
-              } else {
-                Image(systemName: "arrow.up").font(.system(size: 15, weight: .semibold))
-              }
-            }
-            .foregroundColor(.appBackgroundAdaptive)
-            .frame(width: 34, height: 34)
-            .background(Circle().fill(Color.appForegroundAdaptive))
-            .opacity(trimmedPrompt.count >= 3 || interpreting ? 1 : 0.3)
-          }
-          .buttonStyle(DetailPressStyle())
-          .disabled(trimmedPrompt.count < 3 || interpreting)
-        }
-        .padding(.leading, 16)
-        .padding(.trailing, 10)
-        .padding(.vertical, 12)
-        .background(
-          RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.input)
-            .strokeBorder(Color.appBorderAdaptive, lineWidth: 1))
+        wordsBox
 
         if let reading {
           VStack(alignment: .leading, spacing: 12) {
@@ -464,6 +443,94 @@ struct TogetherView: View {
     .onAppear { if reading == nil { promptFocused = true } }
     .onChange(of: prompt) { _, _ in
       if reading != nil { withAnimation(.soft) { reading = nil } }
+    }
+  }
+
+  /// A roomy box to write in, with a microphone to say it instead.
+  private var wordsBox: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      TextField(strings.tgWordsPlaceholder, text: $prompt, axis: .vertical)
+        .font(.app(.body))
+        .foregroundColor(.appForegroundAdaptive)
+        .lineLimit(5...10)
+        .frame(minHeight: 124, alignment: .topLeading)
+        .focused($promptFocused)
+
+      HStack(spacing: 10) {
+        Button {
+          Task { await toggleDictation() }
+        } label: {
+          Image(systemName: dictation.isListening ? "stop.fill" : "mic")
+            .font(.system(size: 15, weight: .semibold))
+            .foregroundColor(dictation.isListening ? .appBackgroundAdaptive : .appForegroundAdaptive)
+            .frame(width: 34, height: 34)
+            .background(
+              Circle().fill(dictation.isListening ? Color.appForegroundAdaptive : Color.appInputFilled))
+            .symbolEffect(.pulse, isActive: dictation.isListening)
+        }
+        .buttonStyle(DetailPressStyle())
+        .disabled(interpreting)
+        .accessibilityLabel(strings.tgWordsSpeak)
+
+        if dictation.isListening {
+          Text(strings.tgWordsListening)
+            .font(.app(.subheadline))
+            .foregroundColor(.appMutedForegroundAdaptive)
+            .transition(.opacity)
+        }
+
+        Spacer()
+
+        Button {
+          dictation.stop()
+          Task { await interpret() }
+        } label: {
+          ZStack {
+            if interpreting {
+              ProgressView().tint(.appBackgroundAdaptive).scaleEffect(0.8)
+            } else {
+              Image(systemName: "arrow.up").font(.system(size: 15, weight: .semibold))
+            }
+          }
+          .foregroundColor(.appBackgroundAdaptive)
+          .frame(width: 34, height: 34)
+          .background(Circle().fill(Color.appForegroundAdaptive))
+          .opacity(trimmedPrompt.count >= 3 || interpreting ? 1 : 0.3)
+        }
+        .buttonStyle(DetailPressStyle())
+        .disabled(trimmedPrompt.count < 3 || interpreting)
+      }
+    }
+    .padding(16)
+    .background(
+      RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.input)
+        .strokeBorder(
+          dictation.isListening ? Color.appForegroundAdaptive : Color.appBorderAdaptive, lineWidth: 1))
+    .contentShape(Rectangle())
+    .onTapGesture { promptFocused = true }
+    .animation(.soft, value: dictation.isListening)
+    .onChange(of: dictation.transcript) { _, heard in
+      guard dictation.isListening || !heard.isEmpty else { return }
+      let base = promptBeforeDictation.trimmingCharacters(in: .whitespacesAndNewlines)
+      prompt = String((base.isEmpty ? heard : base + " " + heard).prefix(400))
+    }
+    .onDisappear { dictation.stop() }
+  }
+
+  private func toggleDictation() async {
+    if dictation.isListening {
+      dictation.stop()
+      return
+    }
+    Haptics.impact(.light)
+    promptFocused = false
+    errorText = nil
+    promptBeforeDictation = prompt
+    await dictation.start(language: Language.current)
+    switch dictation.state {
+    case .denied: errorText = strings.tgWordsMicDenied
+    case .unavailable: errorText = strings.tgWordsFailed
+    default: break
     }
   }
 

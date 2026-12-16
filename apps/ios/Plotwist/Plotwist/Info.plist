@@ -6,6 +6,12 @@
 	<string>$(API_BASE_URL)</string>
 	<key>IOS_API_TOKEN</key>
 	<string>$(IOS_API_TOKEN)</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Plotwist uses the microphone so you can say what your group wants to watch instead of typing it.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Plotwist turns what you say into text to find movies for your group.</string>
 	<key>POSTHOG_API_KEY</key>
 	<string>$(POSTHOG_API_KEY)</string>
 	<key>POSTHOG_HOST</key>

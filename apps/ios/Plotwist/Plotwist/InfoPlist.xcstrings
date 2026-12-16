@@ -1,0 +1,100 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSMicrophoneUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plotwist uses the microphone so you can say what your group wants to watch instead of typing it."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Plotwist usa o microfone para você dizer o que o grupo quer assistir, sem precisar digitar."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plotwist usa el micrófono para que digas lo que tu grupo quiere ver sin escribirlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plotwist utilise le micro pour que vous puissiez dire ce que votre groupe veut regarder, sans l'écrire."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plotwist nutzt das Mikrofon, damit du sagen kannst, was deine Gruppe sehen will, statt es zu tippen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plotwist usa il microfono per farti dire cosa vuole vedere il gruppo, senza scriverlo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グループで観たいものを入力せずに話せるよう、Plotwistはマイクを使用します。"
+          }
+        }
+      }
+    },
+    "NSSpeechRecognitionUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plotwist turns what you say into text to find movies for your group."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Plotwist transforma o que você fala em texto para achar filmes para o grupo."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plotwist convierte lo que dices en texto para encontrar películas para tu grupo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plotwist transforme ce que vous dites en texte pour trouver des films pour votre groupe."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plotwist wandelt das Gesagte in Text um, um Filme für deine Gruppe zu finden."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plotwist trasforma ciò che dici in testo per trovare film per il tuo gruppo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plotwistは話した内容をテキストにして、グループに合う映画を探します。"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
