@@ -290,7 +290,7 @@ struct HomeTabView: View {
         .foregroundColor(.appForegroundAdaptive)
         .padding(.horizontal, 20)
         .frame(height: 54)
-        .background(Color.appBackgroundAdaptive, in: Capsule())
+        .background(Color.appSurfaceAdaptive, in: Capsule())
         .overlay(Capsule().strokeBorder(Color.appDividerAdaptive, lineWidth: 1))
         .shadow(color: .black.opacity(0.08), radius: 12, y: 4)
         .contentShape(Capsule())
