@@ -63,14 +63,14 @@ struct PaywallView: View {
         VStack(spacing: 10) {
           HStack(spacing: 8) {
             Text(strings.paywallUpgradeTo)
-              .font(.system(size: 22, weight: .bold))
+              .font(.app(size: 22, weight: .medium))
               .foregroundColor(.appForegroundAdaptive)
 
             ProBadge(size: .large)
           }
 
           Text(strings.paywallSubtitle)
-            .font(.system(size: 14))
+            .font(.app(size: 14))
             .foregroundColor(.appMutedForegroundAdaptive)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
@@ -93,7 +93,7 @@ struct PaywallView: View {
                 .tint(.appBackgroundAdaptive)
             } else {
               Text(selectedHasTrial ? strings.paywallStartTrial : strings.paywallSubscribe)
-                .fontWeight(.semibold)
+                .fontWeight(.medium)
             }
           }
           .frame(maxWidth: .infinity)
@@ -111,7 +111,7 @@ struct PaywallView: View {
         Button(action: { Task { await restore() } }) {
           Text(strings.paywallRestore)
         }
-        .font(.system(size: 12))
+        .font(.app(size: 12))
         .foregroundColor(.appMutedForegroundAdaptive.opacity(0.5))
         .padding(.top, 10)
         .padding(.bottom, 16)
@@ -146,11 +146,11 @@ struct PaywallView: View {
 
       VStack(alignment: .leading, spacing: 2) {
         Text(title)
-          .font(.system(size: 15, weight: .medium))
+          .font(.app(size: 15, weight: .medium))
           .foregroundColor(.appForegroundAdaptive)
 
         Text(subtitle)
-          .font(.system(size: 13))
+          .font(.app(size: 13))
           .foregroundColor(.appMutedForegroundAdaptive)
       }
 
@@ -191,13 +191,13 @@ struct PaywallView: View {
 
         // Plan name
         Text(isAnnual ? strings.paywallYear.capitalized : strings.paywallMonth.capitalized)
-          .font(.system(size: 16, weight: .medium))
+          .font(.app(size: 16, weight: .medium))
           .foregroundColor(.appForegroundAdaptive)
 
         // Trial badge
         if hasTrial {
           Text("\(trialDays)-day free trial")
-            .font(.system(size: 11, weight: .medium))
+            .font(.app(size: 11, weight: .medium))
             .foregroundColor(.green)
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
@@ -209,7 +209,7 @@ struct PaywallView: View {
 
         // Price
         Text(package.localizedPriceString)
-          .font(.system(size: 16, weight: .semibold))
+          .font(.app(size: 16, weight: .medium))
           .foregroundColor(.appForegroundAdaptive)
       }
       .padding(.horizontal, 16)

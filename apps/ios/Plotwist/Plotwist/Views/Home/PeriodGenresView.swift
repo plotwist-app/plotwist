@@ -43,11 +43,11 @@ struct PeriodGenresView: View {
         ScrollView {
           VStack(alignment: .leading, spacing: 0) {
             Text(periodLabel)
-              .font(.system(size: 13, weight: .medium))
+              .font(.app(size: 13, weight: .medium))
               .foregroundColor(.appMutedForegroundAdaptive)
 
             Text(strings.favoriteGenres)
-              .font(.system(size: 34, weight: .bold))
+              .font(.app(size: 34, weight: .medium))
               .foregroundColor(.appForegroundAdaptive)
               .padding(.bottom, 20)
 
@@ -56,7 +56,7 @@ struct PeriodGenresView: View {
                 genreRow(genre: genre, rank: index + 1)
 
                 if index < genres.count - 1 {
-                  Divider()
+                  Hairline()
                     .padding(.leading, 40)
                 }
               }
@@ -90,20 +90,20 @@ struct PeriodGenresView: View {
   private func genreRow(genre: WatchedGenre, rank: Int) -> some View {
     HStack(spacing: 14) {
       Text("\(rank)")
-        .font(.system(size: 15, weight: .bold, design: .rounded))
+        .font(.app(size: 15, weight: .medium))
         .foregroundColor(.appMutedForegroundAdaptive)
         .frame(width: 22, alignment: .leading)
 
       VStack(alignment: .leading, spacing: 4) {
         Text(genre.name)
-          .font(.system(size: rank <= 3 ? 17 : 15, weight: .bold))
+          .font(.app(size: rank <= 3 ? 17 : 15, weight: .medium))
           .foregroundColor(.appForegroundAdaptive)
           .lineLimit(1)
 
         Text(genre.percentage < 1
           ? String(format: "%.1f%%", genre.percentage)
           : String(format: "%.0f%%", genre.percentage))
-          .font(.system(size: 14, weight: .semibold, design: .rounded))
+          .font(.app(size: 14, weight: .medium))
           .foregroundColor(.appMutedForegroundAdaptive)
       }
 
@@ -249,11 +249,11 @@ struct GenreItemsSheet: View {
       VStack(alignment: .leading, spacing: 16) {
         VStack(spacing: 4) {
           Text(genreName)
-            .font(.system(size: 22, weight: .bold))
+            .font(.app(size: 22, weight: .medium))
             .foregroundColor(.appForegroundAdaptive)
 
           Text(String(format: strings.nTitles, itemCount))
-            .font(.system(size: 14, weight: .medium))
+            .font(.app(size: 14, weight: .medium))
             .foregroundColor(.appMutedForegroundAdaptive)
         }
         .frame(maxWidth: .infinity)

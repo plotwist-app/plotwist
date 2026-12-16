@@ -58,33 +58,14 @@ enum ProfileStatusTab: String, CaseIterable {
 }
 
 // MARK: - Profile Main Tab
-enum ProfileMainTab: CaseIterable {
-  case activity
-  case collection
-  case favorites
-  case reviews
-  case stats
-  case achievements
+enum ProfileMainTab: SegmentedTab {
+  case collection, reviews, stats
 
-  func displayName(strings: Strings) -> String {
+  var title: String {
     switch self {
-    case .activity: return strings.activity
-    case .collection: return strings.collection
-    case .favorites: return strings.favorites
-    case .reviews: return strings.reviews
-    case .stats: return strings.stats
-    case .achievements: return strings.achievements
-    }
-  }
-
-  var index: Int {
-    switch self {
-    case .activity: return 0
-    case .collection: return 1
-    case .favorites: return 2
-    case .reviews: return 3
-    case .stats: return 4
-    case .achievements: return 5
+    case .collection: return L10n.current.collection
+    case .reviews: return L10n.current.reviews
+    case .stats: return L10n.current.stats
     }
   }
 }

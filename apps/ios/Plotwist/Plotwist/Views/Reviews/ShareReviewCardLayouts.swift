@@ -17,10 +17,10 @@ extension ShareReviewCardView {
           avatarCircle(size: 42)
           VStack(alignment: .leading, spacing: 2) {
             Text(review.user.username)
-              .font(.system(size: 16, weight: .semibold))
+              .font(.app(size: 16, weight: .medium))
               .foregroundColor(.white)
             Text("assistiu e avaliou")
-              .font(.system(size: 11))
+              .font(.app(size: 11))
               .foregroundColor(.white.opacity(0.4))
           }
           Spacer()
@@ -38,7 +38,7 @@ extension ShareReviewCardView {
 
             if !review.review.isEmpty {
               Text(review.review)
-                .font(.system(size: 20, weight: .light))
+                .font(.app(size: 20))
                 .foregroundColor(.white.opacity(0.95))
                 .lineSpacing(8)
                 .multilineTextAlignment(.leading)
@@ -74,14 +74,14 @@ extension ShareReviewCardView {
 
             VStack(alignment: .leading, spacing: 6) {
               Text(mediaTitle)
-                .font(.system(size: 14, weight: .semibold))
+                .font(.app(size: 14, weight: .medium))
                 .foregroundColor(.white)
                 .lineLimit(2)
 
               starsRow(rating: review.rating, size: 12)
 
               Text("PLOTWIST")
-                .font(.system(size: 9, weight: .medium))
+                .font(.app(size: 9, weight: .medium))
                 .tracking(2)
                 .foregroundColor(.white.opacity(0.3))
                 .padding(.top, 4)
@@ -149,12 +149,12 @@ extension ShareReviewCardView {
             VStack(alignment: .leading, spacing: 4) {
               if let year = mediaYear, !year.isEmpty {
                 Text(year)
-                  .font(.caption)
+                  .font(.app(.caption))
                   .foregroundColor(.white.opacity(0.4))
               }
 
               Text(mediaTitle)
-                .font(.headline)
+                .font(.app(.headline, .medium))
                 .foregroundColor(.white)
                 .lineLimit(2)
 
@@ -170,7 +170,7 @@ extension ShareReviewCardView {
 
           if !review.review.isEmpty {
             Text(review.review)
-              .font(.subheadline)
+              .font(.app(.subheadline))
               .foregroundColor(.white.opacity(0.6))
               .lineSpacing(5)
               .fixedSize(horizontal: false, vertical: true)
@@ -188,7 +188,7 @@ extension ShareReviewCardView {
               HStack(spacing: 8) {
                 avatarCircle(size: 24)
                 Text(review.user.username)
-                  .font(.caption)
+                  .font(.app(.caption))
                   .foregroundColor(.white.opacity(0.5))
               }
               Spacer()
@@ -198,7 +198,7 @@ extension ShareReviewCardView {
                   .aspectRatio(contentMode: .fit)
                   .frame(height: 13)
                 Text("Plotwist")
-                  .font(.caption.weight(.semibold))
+                  .font(.app(.caption, .medium))
                   .foregroundColor(.white)
               }
               .opacity(0.3)

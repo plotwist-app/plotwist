@@ -62,7 +62,7 @@ struct GlobeMapView: View {
     let isTop = normalized >= 0.5
 
     return Text("\(pin.count)")
-      .font(.system(size: isTop ? 13 : 11, weight: .semibold, design: .rounded))
+      .font(.app(size: isTop ? 13 : 11, weight: .medium))
       .foregroundColor(.appForegroundAdaptive)
       .frame(width: size, height: size)
       .background(Circle().fill(Color.appBackgroundAdaptive))

@@ -5,6 +5,7 @@
 
 import Foundation
 
+@MainActor
 class FollowService {
   static let shared = FollowService()
   private init() {}

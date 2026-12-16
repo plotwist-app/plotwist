@@ -12,6 +12,7 @@ struct PlotwistApp: App {
     @Environment(\.scenePhase) private var scenePhase
     
     init() {
+        AppFont.register()
         Env.debugPrintAll()
         SubscriptionService.shared.setup()
     }
@@ -19,6 +20,8 @@ struct PlotwistApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                .font(.app(.body))
+                .tracking(AppFont.tracking)
         }
         .onChange(of: scenePhase) { newPhase in
             if newPhase == .active {

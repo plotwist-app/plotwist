@@ -47,6 +47,8 @@ enum FavoritesError: LocalizedError {
 
 // MARK: - Service
 
+/// On the main actor because several cards load at once and share the caches below.
+@MainActor
 class FavoritesService {
   static let shared = FavoritesService()
   private init() {}

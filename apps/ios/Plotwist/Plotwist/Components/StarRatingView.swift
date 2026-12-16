@@ -17,7 +17,9 @@ struct StarRatingView: View {
     self.interactive = interactive
   }
 
-  private let spacing: CGFloat = 4
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+  private var spacing: CGFloat { size > 30 ? 14 : 4 }
 
   var body: some View {
     HStack(spacing: spacing) {
@@ -26,9 +28,18 @@ struct StarRatingView: View {
           .font(.system(size: size))
           .foregroundColor(starColor(for: index))
           .frame(width: size, height: size)
+          // The star under the finger jumps as it fills.
+          .keyframeAnimator(
+            initialValue: 1.0, trigger: interactive && !reduceMotion && isEdge(index) ? rating : 0
+          ) { star, scale in
+            star.scaleEffect(scale)
+          } keyframes: { _ in
+            SpringKeyframe(1.22, duration: 0.12, spring: .snappy)
+            SpringKeyframe(1.0, duration: 0.35, spring: .bouncy)
+          }
       }
     }
-    .frame(height: size)
+    .frame(height: interactive ? max(size, 48) : size)
     .contentShape(Rectangle())
     .gesture(
       interactive
@@ -41,6 +52,18 @@ struct StarRatingView: View {
             }
         : nil
     )
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(L10n.current.review)
+    .accessibilityValue(DetailFormat.rating(rating))
+    .accessibilityAdjustableAction { direction in
+      guard interactive else { return }
+      let step = direction == .increment ? 0.5 : -0.5
+      rating = max(0.5, min(Double(maxRating), rating + step))
+    }
+  }
+
+  private func isEdge(_ index: Int) -> Bool {
+    Int(rating.rounded(.up)) == index
   }
 
   private func updateRating(at x: CGFloat) {

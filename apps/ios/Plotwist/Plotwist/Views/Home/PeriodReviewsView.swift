@@ -43,11 +43,11 @@ struct PeriodReviewsView: View {
         ScrollView {
           VStack(alignment: .leading, spacing: 0) {
             Text(periodLabel)
-              .font(.system(size: 13, weight: .medium))
+              .font(.app(size: 13, weight: .medium))
               .foregroundColor(.appMutedForegroundAdaptive)
 
             Text(strings.bestReviews)
-              .font(.system(size: 34, weight: .bold))
+              .font(.app(size: 34, weight: .medium))
               .foregroundColor(.appForegroundAdaptive)
               .padding(.bottom, 16)
 

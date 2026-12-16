@@ -52,7 +52,7 @@ struct MovieCollectionSection: View {
           VStack(alignment: .leading, spacing: 24) {
             if let overview = collection.overview, !overview.isEmpty {
               Text(overview)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundColor(.appMutedForegroundAdaptive)
                 .lineSpacing(5)
             }
@@ -67,7 +67,7 @@ struct MovieCollectionSection: View {
                 } label: {
                   CollectionMovieRow(movie: movie, position: index + 1)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(DetailPressStyle())
                 .matchedTransitionSource(
                   id: "col-movie-\(movie.id)", in: movieTransition
                 )
@@ -87,8 +87,7 @@ struct MovieCollectionSection: View {
     .frame(height: isExpanded ? screen.height + safeAreaTop : 260)
     .clipped()
     .background(Color.appBackgroundAdaptive)
-    .clipShape(RoundedRectangle(cornerRadius: isExpanded ? 0 : 24, style: .continuous))
-    .shadow(color: .black.opacity(isExpanded ? 0 : 0.2), radius: 16, x: 0, y: 8)
+    .clipShape(RoundedRectangle(cornerRadius: isExpanded ? 0 : DesignTokens.CornerRadius.poster, style: .continuous))
     .padding(.horizontal, isExpanded ? 0 : 24)
     // Track the card's position on screen (only while collapsed)
     .background(
@@ -113,14 +112,16 @@ struct MovieCollectionSection: View {
           }
         } label: {
           Image(systemName: "xmark")
-            .font(.system(size: 14, weight: .bold))
-            .foregroundStyle(.white)
-            .frame(width: 36, height: 36)
-            .background(.ultraThinMaterial)
+            .font(.system(size: 15, weight: .semibold))
+            .foregroundColor(.appForegroundAdaptive)
+            .frame(width: 40, height: 40)
+            .background(Color.appBackgroundAdaptive.opacity(0.8))
             .clipShape(Circle())
+            .frame(width: 44, height: 44)
         }
-        .padding(.trailing, 24)
-        .padding(.top, safeAreaTop + 8)
+        .buttonStyle(DetailPressStyle(scale: 0.9))
+        .padding(.trailing, 16)
+        .padding(.top, safeAreaTop + 4)
         .transition(.opacity)
       }
     }
@@ -186,17 +187,16 @@ private struct CollectionHero: View {
         )
 
         VStack(alignment: .leading, spacing: 2) {
-          Text(strings.partOf.uppercased())
-            .font(.caption2.weight(.bold))
-            .tracking(0.6)
-            .foregroundStyle(.white.opacity(0.5))
+          Text(strings.partOf)
+            .font(.app(.subheadline))
+            .foregroundStyle(.white.opacity(0.75))
 
           Text(collection.name)
-            .font(.title2.bold())
+            .font(.app(.title2, .medium))
             .foregroundStyle(.white)
             .lineLimit(2)
         }
-        .padding(20)
+        .padding(24)
       }
     }
   }
@@ -217,36 +217,36 @@ private struct CollectionMovieRow: View {
           .frame(minWidth: 0, maxWidth: .infinity)
           .aspectRatio(4 / 3, contentMode: .fit)
       } placeholder: {
-        RoundedRectangle(cornerRadius: 20)
+        RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.poster)
           .fill(Color.appBorderAdaptive)
           .aspectRatio(4 / 3, contentMode: .fit)
       }
-      .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-      .posterBorder(cornerRadius: 20)
+      .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.poster, style: .continuous))
+      .posterBorder(cornerRadius: DesignTokens.CornerRadius.poster)
 
       // Title
       Text("\(position). \(movie.title)")
-        .font(.title3.bold())
+        .font(.app(.title3, .medium))
         .foregroundColor(.appForegroundAdaptive)
 
       // Overview / year
       if let overview = movie.overview, !overview.isEmpty {
         if let year = movie.year {
           Text("\(year). \(overview)")
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundColor(.appMutedForegroundAdaptive)
             .lineLimit(3)
             .lineSpacing(4)
         } else {
           Text(overview)
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundColor(.appMutedForegroundAdaptive)
             .lineLimit(3)
             .lineSpacing(4)
         }
       } else if let year = movie.year {
         Text(year)
-          .font(.subheadline)
+          .font(.app(.subheadline))
           .foregroundColor(.appMutedForegroundAdaptive)
       }
     }

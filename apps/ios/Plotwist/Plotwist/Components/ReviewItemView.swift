@@ -19,19 +19,7 @@ struct ReviewItemView: View {
   }
 
   private var timeAgo: String {
-    let dateFormatter = ISO8601DateFormatter()
-    dateFormatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-
-    guard let date = dateFormatter.date(from: review.createdAt) else { return "" }
-
-    let seconds = Date().timeIntervalSince(date)
-    if seconds < 60 && seconds >= 0 {
-      return L10n.current.justNow
-    }
-
-    let formatter = RelativeDateTimeFormatter()
-    formatter.unitsStyle = .abbreviated
-    return formatter.localizedString(for: date, relativeTo: Date())
+    DetailFormat.relative(review.createdAt)
   }
 
   var body: some View {
@@ -65,7 +53,7 @@ struct ReviewItemView: View {
           .clipShape(Circle())
 
           Text(review.user.username)
-            .font(.subheadline.weight(.medium))
+            .font(.app(.subheadline, .medium))
             .foregroundColor(.appForegroundAdaptive)
 
           Spacer()
@@ -88,7 +76,7 @@ struct ReviewItemView: View {
           .frame(width: 3, height: 3)
 
         Text(timeAgo)
-          .font(.caption)
+          .font(.app(.caption))
           .foregroundColor(.appMutedForegroundAdaptive)
 
         if mediaTitle != nil {
@@ -107,7 +95,7 @@ struct ReviewItemView: View {
       if !review.review.isEmpty {
         if review.hasSpoilers && !spoilerRevealed {
           Text(review.review)
-            .font(.body)
+            .font(.app(.body))
             .foregroundColor(.appForegroundAdaptive)
             .lineSpacing(5)
             .lineLimit(lineLimit ?? 4)
@@ -116,7 +104,7 @@ struct ReviewItemView: View {
             .blur(radius: 6)
             .overlay(alignment: .leading) {
               Label(L10n.current.containSpoilers, systemImage: "eye.slash.fill")
-                .font(.caption.weight(.medium))
+                .font(.app(.caption, .medium))
                 .foregroundColor(.appMutedForegroundAdaptive)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
@@ -130,7 +118,7 @@ struct ReviewItemView: View {
             }
         } else {
           Text(review.review)
-            .font(.body)
+            .font(.app(.body))
             .foregroundColor(.appForegroundAdaptive)
             .lineSpacing(5)
             .lineLimit(lineLimit)
@@ -158,7 +146,7 @@ struct ReviewItemView: View {
       .frame(width: 44, height: 44)
       .overlay(
         Text(usernameInitial)
-          .font(.subheadline.weight(.semibold))
+          .font(.app(.subheadline, .medium))
           .foregroundColor(.appBackgroundAdaptive)
       )
   }
@@ -181,129 +169,6 @@ struct ReviewItemView: View {
     } else {
       return .gray.opacity(0.3)
     }
-  }
-}
-
-// MARK: - Review Card (compact horizontal scroll card for season/episode reviews)
-struct ReviewCardView: View {
-  let review: ReviewListItem
-  @State private var spoilerRevealed = false
-
-  private var usernameInitial: String {
-    review.user.username.first?.uppercased() ?? "?"
-  }
-
-  private var timeAgo: String {
-    let dateFormatter = ISO8601DateFormatter()
-    dateFormatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-
-    guard let date = dateFormatter.date(from: review.createdAt) else { return "" }
-
-    let seconds = Date().timeIntervalSince(date)
-    if seconds < 60 && seconds >= 0 {
-      return L10n.current.justNow
-    }
-
-    let formatter = RelativeDateTimeFormatter()
-    formatter.unitsStyle = .abbreviated
-    return formatter.localizedString(for: date, relativeTo: Date())
-  }
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 10) {
-      // Author row: avatar + name + time
-      HStack(spacing: 10) {
-        Group {
-          if let avatarUrl = review.user.avatarUrl,
-             let url = URL(string: avatarUrl)
-          {
-            CachedAsyncImage(url: url) { image in
-              image.resizable().aspectRatio(contentMode: .fill)
-            } placeholder: {
-              cardAvatarFallback
-            }
-          } else {
-            cardAvatarFallback
-          }
-        }
-        .frame(width: 32, height: 32)
-        .clipShape(Circle())
-
-        Text(review.user.username)
-          .font(.subheadline.weight(.medium))
-          .foregroundColor(.appForegroundAdaptive)
-
-        Spacer()
-
-        Text(timeAgo)
-          .font(.caption)
-          .foregroundColor(.appMutedForegroundAdaptive)
-      }
-
-      // Stars
-      HStack(spacing: 2) {
-        ForEach(1...5, id: \.self) { index in
-          Image(systemName: cardRatingIcon(for: index))
-            .font(.system(size: 12))
-            .foregroundColor(cardRatingColor(for: index))
-        }
-      }
-
-      // Review text
-      if !review.review.isEmpty {
-        if review.hasSpoilers && !spoilerRevealed {
-          Text(review.review)
-            .font(.subheadline)
-            .foregroundColor(.appMutedForegroundAdaptive)
-            .lineLimit(3)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .blur(radius: 6)
-            .overlay(
-              Label(L10n.current.containSpoilers, systemImage: "eye.slash.fill")
-                .font(.caption.weight(.medium))
-                .foregroundColor(.appMutedForegroundAdaptive)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .background(.ultraThinMaterial)
-                .clipShape(Capsule())
-            )
-            .contentShape(Rectangle())
-            .onTapGesture {
-              withAnimation(.easeOut(duration: 0.2)) { spoilerRevealed = true }
-            }
-        } else {
-          Text(review.review)
-            .font(.subheadline)
-            .foregroundColor(.appMutedForegroundAdaptive)
-            .lineLimit(3)
-            .lineSpacing(2)
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-      }
-    }
-    .frame(maxWidth: .infinity, alignment: .leading)
-  }
-
-  private var cardAvatarFallback: some View {
-    Circle()
-      .fill(Color.appBorderAdaptive)
-      .overlay(
-        Text(usernameInitial)
-          .font(.caption2.weight(.semibold))
-          .foregroundColor(.appForegroundAdaptive)
-      )
-  }
-
-  private func cardRatingIcon(for index: Int) -> String {
-    let r = review.rating
-    if Double(index) <= r { return "star.fill" }
-    if Double(index) - 0.5 <= r { return "star.leadinghalf.filled" }
-    return "star"
-  }
-
-  private func cardRatingColor(for index: Int) -> Color {
-    let r = review.rating
-    return (Double(index) <= r || Double(index) - 0.5 <= r) ? .appStarYellow : .gray.opacity(0.3)
   }
 }
 

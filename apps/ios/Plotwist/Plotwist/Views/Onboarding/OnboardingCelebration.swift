@@ -27,12 +27,12 @@ struct OnboardingCelebration: View {
         
         VStack(spacing: 8) {
           Text(strings.onboardingCelebrationTitle)
-            .font(.system(size: 28, weight: .bold))
+            .font(.app(size: 28, weight: .medium))
             .foregroundColor(.appForegroundAdaptive)
             .multilineTextAlignment(.center)
           
           Text(strings.onboardingCelebrationSubtitle)
-            .font(.body)
+            .font(.app(.body))
             .foregroundColor(.appMutedForegroundAdaptive)
             .multilineTextAlignment(.center)
         }
@@ -43,7 +43,7 @@ struct OnboardingCelebration: View {
         
         Button(action: onDismiss) {
           Text(strings.onboardingGoToHome)
-            .font(.headline)
+            .font(.app(.headline, .medium))
             .foregroundColor(.appBackgroundAdaptive)
             .frame(maxWidth: .infinity)
             .frame(height: 56)

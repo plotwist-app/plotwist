@@ -130,6 +130,23 @@ struct ProfileStatsView: View {
     self.userId = userId
     self.userIsPro = isPro
     self.isOwnProfile = isOwnProfile
+    if let section = Self.cachedSection(userId: userId, period: "all") {
+      _loadedSections = State(initialValue: ["all": section])
+    }
+  }
+
+  private static func cachedSection(userId: String, period: String) -> MonthSection? {
+    guard let cached = ProfileStatsCache.shared.get(userId: userId, period: period) else { return nil }
+    return MonthSection(
+      yearMonth: period,
+      totalHours: cached.totalHours,
+      movieHours: cached.movieHours,
+      seriesHours: cached.seriesHours,
+      monthlyHours: cached.monthlyHours,
+      watchedGenres: cached.watchedGenres,
+      bestReviews: cached.bestReviews,
+      isLoaded: true
+    )
   }
 
   private var currentSection: MonthSection? {
@@ -143,41 +160,38 @@ struct ProfileStatsView: View {
   var body: some View {
     VStack(spacing: 0) {
       periodHeader
-        .padding(.horizontal, 24)
-        .padding(.vertical, 12)
-        .transaction { $0.animation = nil }
+        .padding(.horizontal, DetailMetrics.horizontalPadding)
 
-      ScrollView {
-        VStack(spacing: 16) {
-          if let section = currentSection {
-            if section.isLoaded && !section.hasMinimumData {
-              emptyStateView(isAllTime: isAllTime)
-            } else if section.isLoaded {
-              MonthSectionContentView(
-                section: section,
-                userId: userId,
-                strings: strings,
-                period: selectedPeriod
-              )
-              .equatable()
-              .transition(.opacity.animation(.easeIn(duration: 0.25)))
-
-              if isPro {
-                ProStatsCardsView(userId: userId, strings: strings, period: selectedPeriod)
-                  .id(selectedPeriod)
-              } else if isOwnProfile {
-                LockedStatsCardsView(strings: strings) { showPaywall = true }
-              }
-            } else {
-              StatsSkeletonView()
-            }
-          } else if loadingPeriods.contains(selectedPeriod) {
-            StatsSkeletonView()
-          }
+      if let section = currentSection {
+        if section.hasMinimumData {
+          MonthSectionContentView(
+            section: section,
+            userId: userId,
+            strings: strings,
+            period: selectedPeriod
+          )
+          .id(selectedPeriod)
+          .transition(.opacity)
+        } else {
+          ProfileEmptyState(
+            title: strings.collectionEmptyTitle,
+            subtitle: isAllTime ? strings.startTrackingStats : strings.noActivityThisPeriod
+          )
+          .padding(.bottom, 48)
         }
-        .padding(.horizontal, 24)
-        .padding(.top, 8)
-        .padding(.bottom, 24)
+
+        if isPro {
+          ProStatsCardsView(userId: userId, strings: strings, period: selectedPeriod)
+            .id(selectedPeriod)
+            .padding(.horizontal, DetailMetrics.horizontalPadding)
+            .padding(.top, DetailMetrics.sectionSpacing)
+        } else if isOwnProfile {
+          DetailDivider()
+          LockedStatsView(strings: strings) { showPaywall = true }
+            .padding(.horizontal, DetailMetrics.horizontalPadding)
+        }
+      } else {
+        StatsSkeletonView()
       }
     }
     .task {
@@ -193,22 +207,9 @@ struct ProfileStatsView: View {
     .onReceive(NotificationCenter.default.publisher(for: .languageChanged)) { _ in
       strings = L10n.current
     }
-    .refreshable {
-      cache.invalidate(userId: userId, period: selectedPeriod)
-      loadedSections.removeValue(forKey: selectedPeriod)
-      await loadPeriod(selectedPeriod)
-    }
     .sheet(isPresented: $showPaywall) {
       PaywallView(source: "stats")
     }
-  }
-
-  func presentPaywall() {
-    showPaywall = true
-  }
-
-  private var isFreePeriodLocked: Bool {
-    !isPro && selectedPeriod != "all" && selectedPeriod != MonthSection.currentYearMonth()
   }
 
   // MARK: - Period Header
@@ -217,7 +218,7 @@ struct ProfileStatsView: View {
     HStack {
       Menu {
         Button {
-          selectedPeriod = "all"
+          withAnimation(.snap) { selectedPeriod = "all" }
         } label: {
           HStack {
             Text(strings.allTime)
@@ -235,7 +236,7 @@ struct ProfileStatsView: View {
             if isLocked {
               showPaywall = true
             } else {
-              selectedPeriod = period
+              withAnimation(.snap) { selectedPeriod = period }
             }
           } label: {
             HStack {
@@ -249,17 +250,8 @@ struct ProfileStatsView: View {
           }
         }
       } label: {
-        HStack(spacing: 4) {
-          Text(periodDisplayLabel(for: selectedPeriod))
-            .font(.system(size: 15, weight: .semibold))
-            .foregroundColor(.appForegroundAdaptive)
-
-          Image(systemName: "chevron.down")
-            .font(.system(size: 11, weight: .semibold))
-            .foregroundColor(.appMutedForegroundAdaptive)
-        }
+        ProfileMenuTitle(text: periodDisplayLabel(for: selectedPeriod))
       }
-      .id(selectedPeriod)
 
       Spacer()
 
@@ -267,8 +259,13 @@ struct ProfileStatsView: View {
         Button { shareMonthStats(section) } label: {
           Image(systemName: "square.and.arrow.up")
             .font(.system(size: 16, weight: .medium))
-            .foregroundColor(.appMutedForegroundAdaptive)
+            .foregroundColor(.appForegroundAdaptive)
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(DetailPressStyle())
+        .padding(.trailing, -12)
+        .accessibilityLabel(strings.shareMyStats)
       }
     }
   }
@@ -301,42 +298,6 @@ struct ProfileStatsView: View {
     }
     months.append("all")
     availableMonths = months
-  }
-
-  // MARK: - Skeleton
-
-  func skeletonRect(height: CGFloat) -> some View {
-    RoundedRectangle(cornerRadius: 22)
-      .fill(Color.appBorderAdaptive.opacity(0.5))
-      .frame(height: height)
-      .modifier(ShimmerEffect())
-  }
-
-  // MARK: - Empty State
-
-  func emptyStateView(isAllTime: Bool) -> some View {
-    VStack(spacing: 20) {
-      Spacer().frame(height: 40)
-
-      Image(systemName: "chart.bar.doc.horizontal")
-        .font(.system(size: 48))
-        .foregroundColor(.appMutedForegroundAdaptive)
-
-      VStack(spacing: 8) {
-        Text(strings.stats)
-          .font(.title3.bold())
-          .foregroundColor(.appForegroundAdaptive)
-
-        Text(isAllTime ? strings.startTrackingStats : strings.noActivityThisPeriod)
-          .font(.subheadline)
-          .foregroundColor(.appMutedForegroundAdaptive)
-          .multilineTextAlignment(.center)
-          .padding(.horizontal, 32)
-      }
-
-      Spacer().frame(height: 40)
-    }
-    .frame(maxWidth: .infinity)
   }
 
   // MARK: - Share
@@ -422,17 +383,7 @@ struct ProfileStatsView: View {
     loadingPeriods.insert(period)
     defer { loadingPeriods.remove(period) }
 
-    if let cached = cache.get(userId: userId, period: period) {
-      var section = MonthSection(
-        yearMonth: period,
-        totalHours: cached.totalHours,
-        movieHours: cached.movieHours,
-        seriesHours: cached.seriesHours,
-        monthlyHours: cached.monthlyHours,
-        watchedGenres: cached.watchedGenres,
-        bestReviews: cached.bestReviews,
-        isLoaded: true
-      )
+    if var section = Self.cachedSection(userId: userId, period: period) {
       if period != "all" {
         let prev = MonthSection.previousYearMonth(from: period)
         let prevHours = try? await UserStatsService.shared.getTotalHours(userId: userId, period: prev)

@@ -1,4 +1,5 @@
 import type { FastifyReply, FastifyRequest } from 'fastify'
+import { config } from '@/config'
 import type {
   TogetherParticipant,
   TogetherRoom,
@@ -9,10 +10,15 @@ import { createTogetherRoomService } from '@/domain/services/together/create-roo
 import { createTogetherSwipeService } from '@/domain/services/together/create-swipe'
 import { getTogetherMatchesService } from '@/domain/services/together/get-matches'
 import { getTogetherRoomService } from '@/domain/services/together/get-room'
+import {
+  interpretTogetherPromptService,
+  TogetherAIUnavailableError,
+} from '@/domain/services/together/interpret-prompt'
 import { joinTogetherRoomService } from '@/domain/services/together/join-room'
 import {
   createTogetherRoomBodySchema,
   createTogetherSwipeBodySchema,
+  interpretTogetherPromptBodySchema,
   joinTogetherRoomBodySchema,
   togetherCodeParamsSchema,
 } from '../schemas/together'
@@ -36,6 +42,8 @@ function serializeRoom(room: TogetherRoom) {
     watchRegion: room.watchRegion,
     maxRuntime: room.maxRuntime,
     mood: room.mood,
+    prompt: room.prompt ?? null,
+    pickIds: room.pickIds ?? [],
     maxParticipants: MAX_TOGETHER_PARTICIPANTS,
     createdAt: asIso(room.createdAt),
   }
@@ -121,6 +129,7 @@ export async function getTogetherRoomController(
     participants: result.participants.map(serializeParticipant),
     me: result.me,
     swipedIds: result.swipedIds,
+    taste: result.taste,
   })
 }
 
@@ -173,6 +182,32 @@ export async function getTogetherMatchesController(
     code,
     participantToken: token,
   })
+
+  if (result instanceof DomainError) {
+    return reply.status(result.status).send({ message: result.message })
+  }
+
+  return reply.status(200).send(result)
+}
+
+export async function interpretTogetherPromptController(
+  request: FastifyRequest,
+  reply: FastifyReply
+) {
+  const body = interpretTogetherPromptBodySchema.parse(request.body)
+
+  // A ceiling on Claude calls for the whole app, whatever the caller's IP says.
+  const dayKey = `together:interpret:${new Date().toISOString().slice(0, 10)}`
+  const usedToday = await request.server.redis.incr(dayKey)
+  if (usedToday === 1) await request.server.redis.expire(dayKey, 60 * 60 * 26)
+  if (usedToday > config.intelligence.TOGETHER_AI_DAILY_LIMIT) {
+    const unavailable = new TogetherAIUnavailableError()
+    return reply
+      .status(unavailable.status)
+      .send({ message: unavailable.message })
+  }
+
+  const result = await interpretTogetherPromptService(body)
 
   if (result instanceof DomainError) {
     return reply.status(result.status).send({ message: result.message })

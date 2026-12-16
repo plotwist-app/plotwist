@@ -8,11 +8,10 @@ import SwiftUI
 
 @ViewBuilder
 func detailHeaderView(title: String, isScrolled: Bool, onBack: @escaping () -> Void) -> some View {
-  let _ = print("[detailHeader] title=\(title) isScrolled=\(isScrolled)")
   ZStack {
     if isScrolled {
       Text(title)
-        .font(.headline)
+        .font(.app(.headline, .medium))
         .foregroundColor(.appForegroundAdaptive)
         .transition(.opacity.combined(with: .move(edge: .bottom)))
     }
@@ -35,52 +34,12 @@ func detailHeaderView(title: String, isScrolled: Bool, onBack: @escaping () -> V
   .background(Color.appBackgroundAdaptive)
   .overlay(
     Rectangle()
-      .fill(Color.appBorderAdaptive)
+      .fill(Color.appDividerAdaptive)
       .frame(height: 1)
       .opacity(isScrolled ? 1 : 0),
     alignment: .bottom
   )
   .animation(.easeInOut(duration: 0.2), value: isScrolled)
-}
-
-// MARK: - Stats Poster (70% width, standard corner radius)
-
-@ViewBuilder
-func statsPoster(url: URL?, rating: Double? = nil) -> some View {
-  let cr = DesignTokens.CornerRadius.poster
-  let screenWidth = UIScreen.main.bounds.width
-  let cardContentWidth = (screenWidth - 60) / 2 - 32
-  let posterWidth = cardContentWidth * 0.7
-  let posterHeight = posterWidth * 1.5
-
-  CachedAsyncImage(url: url) { image in
-    image
-      .resizable()
-      .aspectRatio(contentMode: .fill)
-  } placeholder: {
-    RoundedRectangle(cornerRadius: cr)
-      .fill(Color.appBorderAdaptive.opacity(0.3))
-  }
-  .frame(width: posterWidth, height: posterHeight)
-  .clipShape(RoundedRectangle(cornerRadius: cr))
-  .overlay(alignment: .bottomTrailing) {
-    if let rating {
-      HStack(spacing: 2) {
-        Image(systemName: "star.fill")
-          .font(.system(size: 9))
-          .foregroundColor(Color(hex: "F59E0B"))
-        Text(String(format: "%.1f", rating))
-          .font(.system(size: 12, weight: .bold, design: .rounded))
-          .foregroundColor(.white)
-      }
-      .padding(.horizontal, 6)
-      .padding(.vertical, 4)
-      .background(.ultraThinMaterial)
-      .clipShape(RoundedRectangle(cornerRadius: cr * 0.5))
-      .padding(6)
-    }
-  }
-  .posterBorder()
 }
 
 // MARK: - Shimmer Effect
@@ -130,22 +89,22 @@ struct StatsShareCardView: View {
       VStack(spacing: 0) {
         VStack(alignment: .leading, spacing: 16) {
           Text(section.displayName.uppercased())
-            .font(.system(size: 11, weight: .bold))
+            .font(.app(size: 11, weight: .medium))
             .tracking(2.5)
             .foregroundColor(accentBlue)
 
           Text(strings.myMonthInReview)
-            .font(.system(size: 20, weight: .bold))
+            .font(.app(size: 20, weight: .medium))
             .foregroundColor(.white)
 
           VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
               Text(formatTotalHours(section.totalHours))
-                .font(.system(size: 52, weight: .heavy, design: .rounded))
+                .font(.app(size: 52, weight: .medium))
                 .foregroundColor(.white)
 
               Text(strings.hours)
-                .font(.system(size: 15, weight: .medium))
+                .font(.app(size: 15, weight: .medium))
                 .foregroundColor(.white.opacity(0.5))
             }
 
@@ -154,13 +113,13 @@ struct StatsShareCardView: View {
                 HStack(spacing: 5) {
                   Circle().fill(accentBlue).frame(width: 6, height: 6)
                   Text("\(strings.movies) \(formatHoursMinutes(section.movieHours))")
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.app(size: 11, weight: .medium))
                     .foregroundColor(.white.opacity(0.5))
                 }
                 HStack(spacing: 5) {
                   Circle().fill(accentPurple).frame(width: 6, height: 6)
                   Text("\(strings.series) \(formatHoursMinutes(section.seriesHours))")
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.app(size: 11, weight: .medium))
                     .foregroundColor(.white.opacity(0.5))
                 }
               }
@@ -178,11 +137,11 @@ struct StatsShareCardView: View {
             VStack(alignment: .leading, spacing: 8) {
               shareCardPoster(image: genrePosterImage)
               Text(strings.favoriteGenre.uppercased())
-                .font(.system(size: 9, weight: .bold))
+                .font(.app(size: 9, weight: .medium))
                 .tracking(1)
                 .foregroundColor(.white.opacity(0.35))
               Text(genreName)
-                .font(.system(size: 14, weight: .bold))
+                .font(.app(size: 14, weight: .medium))
                 .foregroundColor(.white)
                 .lineLimit(1)
             }
@@ -193,11 +152,11 @@ struct StatsShareCardView: View {
             VStack(alignment: .leading, spacing: 8) {
               shareCardPoster(image: reviewPosterImage, rating: section.topReviewRating)
               Text(strings.bestReview.uppercased())
-                .font(.system(size: 9, weight: .bold))
+                .font(.app(size: 9, weight: .medium))
                 .tracking(1)
                 .foregroundColor(.white.opacity(0.35))
               Text(reviewTitle)
-                .font(.system(size: 14, weight: .bold))
+                .font(.app(size: 14, weight: .medium))
                 .foregroundColor(.white)
                 .lineLimit(1)
             }
@@ -223,7 +182,7 @@ struct StatsShareCardView: View {
           Spacer()
 
           Text("plotwist.app")
-            .font(.system(size: 11, weight: .medium))
+            .font(.app(size: 11, weight: .medium))
             .foregroundColor(.white.opacity(0.2))
         }
         .padding(.horizontal, 24)
@@ -236,19 +195,19 @@ struct StatsShareCardView: View {
   private func shareCardDNASection(_ dna: TasteDNAResult) -> some View {
     VStack(alignment: .leading, spacing: 6) {
       Text(strings.yourTasteDNA.uppercased())
-        .font(.system(size: 9, weight: .bold))
+        .font(.app(size: 9, weight: .medium))
         .tracking(1)
         .foregroundColor(.white.opacity(0.35))
 
       Text(dna.archetype)
-        .font(.system(size: 14, weight: .bold, design: .rounded))
+        .font(.app(size: 14, weight: .medium))
         .foregroundColor(.white.opacity(0.9))
 
       if !dna.traits.isEmpty {
         HStack(spacing: 4) {
           ForEach(dna.traits, id: \.self) { trait in
             Text(trait)
-              .font(.system(size: 10, weight: .semibold))
+              .font(.app(size: 10, weight: .medium))
               .foregroundColor(.white.opacity(0.7))
               .padding(.horizontal, 8)
               .padding(.vertical, 4)
@@ -289,7 +248,7 @@ struct StatsShareCardView: View {
           .font(.system(size: 8))
           .foregroundColor(Color(hex: "F59E0B"))
         Text(String(format: "%.1f", rating))
-          .font(.system(size: 11, weight: .bold, design: .rounded))
+          .font(.app(size: 11, weight: .medium))
           .foregroundColor(.white)
       }
       .padding(.horizontal, 6)

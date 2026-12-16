@@ -64,7 +64,7 @@ struct EditRegionView: View {
         Spacer()
 
         Text(strings.region)
-          .font(.title3.bold())
+          .font(.app(.title3, .medium))
           .foregroundColor(.appForegroundAdaptive)
 
         Spacer()
@@ -146,10 +146,10 @@ struct EditRegionView: View {
       } label: {
         HStack(spacing: 12) {
           Text(region.flagEmoji)
-            .font(.title2)
+            .font(.app(.title2))
 
           Text(region.englishName)
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundColor(.appForegroundAdaptive)
 
           Spacer()

@@ -55,7 +55,7 @@ struct SegmentedTabItem: View {
   var body: some View {
     Button(action: action) {
       Text(title)
-        .font(.subheadline.weight(.medium))
+        .font(.app(.subheadline, .medium))
         .foregroundColor(foregroundColor)
         .padding(.horizontal, 14)
         .padding(.vertical, 8)

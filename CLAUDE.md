@@ -107,7 +107,8 @@ Color.appBackgroundAdaptive       // Main screen background
 Color.appSheetBackgroundAdaptive  // Sheet background
 Color.appForegroundAdaptive       // Primary text
 Color.appMutedForegroundAdaptive  // Secondary text/inactive icons
-Color.appBorderAdaptive           // Borders, dividers
+Color.appBorderAdaptive           // Borders, skeletons
+Color.appDividerAdaptive          // Lines between sections/rows (use Hairline())
 Color.appInputFilled              // Input/badge backgrounds
 Color.appDestructive              // Errors
 Color.appStarYellow               // Star ratings

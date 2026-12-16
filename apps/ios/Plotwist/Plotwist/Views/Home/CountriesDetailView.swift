@@ -87,18 +87,18 @@ struct CountriesDetailView: View {
 
     return HStack(spacing: 14) {
       Text(flagEmoji(for: country.name))
-        .font(.system(size: 44))
+        .font(.app(size: 44))
         .frame(width: 52)
 
       VStack(alignment: .leading, spacing: 6) {
         HStack(alignment: .firstTextBaseline) {
           Text("\(rank). \(country.name)")
-            .font(.system(size: 15, weight: .medium))
+            .font(.app(size: 15, weight: .medium))
             .foregroundColor(.appForegroundAdaptive)
             .lineLimit(1)
           Spacer(minLength: 8)
           Text("\(country.count)")
-            .font(.system(size: 14, weight: .bold, design: .rounded))
+            .font(.app(size: 14, weight: .medium))
             .foregroundColor(.appMutedForegroundAdaptive)
         }
 

@@ -67,7 +67,7 @@ struct ReorderCollectionView: View {
   private var headerView: some View {
     ZStack {
       Text(strings.reorderCollection)
-        .font(.headline)
+        .font(.app(.headline, .medium))
         .foregroundColor(.appForegroundAdaptive)
 
       HStack {
@@ -88,7 +88,7 @@ struct ReorderCollectionView: View {
           Task { await saveAllChanges() }
         } label: {
           Text(strings.save)
-            .font(.system(size: 15, weight: .semibold))
+            .font(.app(size: 15, weight: .medium))
             .foregroundColor(
               hasChanges
                 ? .appBackgroundAdaptive
@@ -112,7 +112,7 @@ struct ReorderCollectionView: View {
     .background(Color.appBackgroundAdaptive)
     .overlay(
       Rectangle()
-        .fill(Color.appBorderAdaptive)
+        .fill(Color.appDividerAdaptive)
         .frame(height: 1),
       alignment: .bottom
     )
@@ -164,7 +164,7 @@ struct ReorderCollectionView: View {
             .font(.system(size: 40))
             .foregroundColor(.appMutedForegroundAdaptive)
           Text(strings.noResults)
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundColor(.appMutedForegroundAdaptive)
         }
         .frame(maxWidth: .infinity)

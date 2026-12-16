@@ -5,9 +5,11 @@
 
 import SwiftUI
 
-enum FollowListVariant: String, CaseIterable {
+enum FollowListVariant: String, CaseIterable, Identifiable {
   case followers
   case following
+
+  var id: String { rawValue }
 }
 
 struct FollowerUser: Identifiable, Hashable {
@@ -45,7 +47,7 @@ struct FollowersListView: View {
         .padding(.bottom, 16)
 
       Text(title)
-        .font(.title3.bold())
+        .font(.app(.title3, .medium))
         .foregroundColor(.appForegroundAdaptive)
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 24)
@@ -76,7 +78,7 @@ struct FollowersListView: View {
         .padding(.bottom, 4)
 
       Text(variant == .followers ? L10n.current.noFollowers : L10n.current.noFollowing)
-        .font(.headline)
+        .font(.app(.headline, .medium))
         .foregroundColor(.appForegroundAdaptive)
 
       Text(isOwnProfile
@@ -86,7 +88,7 @@ struct FollowersListView: View {
         : (variant == .followers
           ? L10n.current.followersEmptyOtherSubtitle
           : L10n.current.followingEmptyOtherSubtitle))
-        .font(.subheadline)
+        .font(.app(.subheadline))
         .foregroundColor(.appMutedForegroundAdaptive)
         .multilineTextAlignment(.center)
         .padding(.horizontal, 32)
@@ -101,7 +103,7 @@ struct FollowersListView: View {
               Image(systemName: "magnifyingglass")
                 .font(.system(size: 13))
               Text(L10n.current.activityFindFriends)
-                .font(.footnote.weight(.medium))
+                .font(.app(.footnote, .medium))
             }
             .foregroundColor(.appForegroundAdaptive)
             .padding(.horizontal, 14)
@@ -116,7 +118,7 @@ struct FollowersListView: View {
               Image(systemName: "square.and.arrow.up")
                 .font(.system(size: 13))
               Text(L10n.current.shareApp)
-                .font(.footnote.weight(.medium))
+                .font(.app(.footnote, .medium))
             }
             .foregroundColor(.appForegroundAdaptive)
             .padding(.horizontal, 14)
@@ -169,7 +171,7 @@ struct FollowersListView: View {
 
       HStack(spacing: 6) {
         Text(item.username)
-          .font(.subheadline.weight(.medium))
+          .font(.app(.subheadline, .medium))
           .foregroundColor(.appForegroundAdaptive)
 
         if item.isPro {

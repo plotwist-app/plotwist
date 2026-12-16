@@ -62,7 +62,7 @@ enum ProStatsCardShell {
               .foregroundColor(.appMutedForegroundAdaptive)
           }
           Text(title)
-            .font(.system(size: 13, weight: .medium))
+            .font(.app(size: 13, weight: .medium))
             .foregroundColor(.appMutedForegroundAdaptive)
         }
         Spacer()

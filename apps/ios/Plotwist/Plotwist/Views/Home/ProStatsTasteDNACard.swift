@@ -13,11 +13,11 @@ struct ProStatsTasteDNACard: View {
     ProStatsCardShell.card(title: strings.yourTasteDNA) {
       VStack(alignment: .leading, spacing: 14) {
         Text(dna.archetype)
-          .font(.system(size: 20, weight: .bold, design: .rounded))
+          .font(.app(size: 20, weight: .medium))
           .foregroundColor(.appForegroundAdaptive)
 
         Text(dna.summary)
-          .font(.system(size: 14, weight: .regular))
+          .font(.app(size: 14))
           .foregroundColor(.appForegroundAdaptive)
           .lineSpacing(5)
           .fixedSize(horizontal: false, vertical: true)
@@ -26,7 +26,7 @@ struct ProStatsTasteDNACard: View {
           FlowLayout(spacing: 8) {
             ForEach(dna.traits, id: \.self) { trait in
               Text(trait)
-                .font(.system(size: 11, weight: .semibold))
+                .font(.app(size: 11, weight: .medium))
                 .foregroundColor(.appForegroundAdaptive.opacity(0.7))
                 .padding(.horizontal, 10)
                 .padding(.vertical, 5)
@@ -40,7 +40,7 @@ struct ProStatsTasteDNACard: View {
           Image(systemName: "sparkles")
             .font(.system(size: 9))
           Text(strings.generatedByAI)
-            .font(.system(size: 10, weight: .medium))
+            .font(.app(size: 10, weight: .medium))
         }
         .foregroundColor(.appMutedForegroundAdaptive.opacity(0.6))
       }

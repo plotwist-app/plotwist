@@ -6,6 +6,7 @@
 import Foundation
 
 // MARK: - Collection Cache
+@MainActor
 final class CollectionCache {
   static let shared = CollectionCache()
   private init() {}
@@ -87,6 +88,10 @@ final class CollectionCache {
   func setReviewsCount(_ count: Int) {
     reviewsCountCache = count
     lastUpdated = Date()
+  }
+
+  func clearReviewsCount() {
+    reviewsCountCache = nil
   }
 
   // MARK: - Quick Stats Cache

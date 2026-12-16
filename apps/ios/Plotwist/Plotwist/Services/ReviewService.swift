@@ -5,6 +5,8 @@
 
 import Foundation
 
+/// On the main actor because several cards load at once and share the caches below.
+@MainActor
 class ReviewService {
   static let shared = ReviewService()
   private init() {}
@@ -34,6 +36,13 @@ class ReviewService {
 
   func invalidateAllCache() {
     reviewCache.removeAll()
+  }
+
+  /// The profile lists and counts reviews too, so it reloads after any change.
+  private func invalidateProfile() {
+    ProfileReviewsCache.shared.invalidateAll()
+    ProfileStatsCache.shared.invalidateAll()
+    CollectionCache.shared.clearReviewsCount()
   }
 
   // MARK: - Get User Review
@@ -144,6 +153,7 @@ class ReviewService {
     }
 
     // Invalidate cache
+    invalidateProfile()
     invalidateCache(
       tmdbId: reviewData.tmdbId,
       mediaType: reviewData.mediaType,
@@ -186,6 +196,7 @@ class ReviewService {
     }
 
     // Invalidate cache
+    invalidateProfile()
     invalidateCache(
       tmdbId: reviewData.tmdbId,
       mediaType: reviewData.mediaType,
@@ -217,6 +228,7 @@ class ReviewService {
     }
 
     // Invalidate cache
+    invalidateProfile()
     invalidateCache(
       tmdbId: tmdbId,
       mediaType: mediaType,

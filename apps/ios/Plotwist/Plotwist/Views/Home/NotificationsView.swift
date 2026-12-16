@@ -35,7 +35,7 @@ struct NotificationsView: View {
             Spacer()
 
             Text(strings.notifications)
-              .font(.headline)
+              .font(.app(.headline, .medium))
               .foregroundColor(.appForegroundAdaptive)
 
             Spacer()
@@ -47,7 +47,7 @@ struct NotificationsView: View {
           .padding(.vertical, 12)
 
           Rectangle()
-            .fill(Color.appBorderAdaptive)
+            .fill(Color.appDividerAdaptive)
             .frame(height: 1)
             .opacity(isScrolled ? 1 : 0)
             .animation(.easeInOut(duration: 0.2), value: isScrolled)
@@ -116,7 +116,7 @@ struct NotificationsView: View {
         .foregroundColor(.appMutedForegroundAdaptive.opacity(0.4))
 
       Text(strings.noNotifications)
-        .font(.subheadline)
+        .font(.app(.subheadline))
         .foregroundColor(.appMutedForegroundAdaptive)
     }
   }
@@ -175,11 +175,11 @@ struct NotificationsView: View {
 
           VStack(alignment: .leading, spacing: 1) {
             Text(rec.displayName)
-              .font(.subheadline.weight(.medium))
+              .font(.app(.subheadline, .medium))
               .foregroundColor(.appForegroundAdaptive)
 
             Text(strings.recommendedYou)
-              .font(.caption)
+              .font(.app(.caption))
               .foregroundColor(.appMutedForegroundAdaptive)
           }
         }
@@ -187,7 +187,7 @@ struct NotificationsView: View {
         Spacer()
 
         Text(timeAgo(rec.createdAt))
-          .font(.caption)
+          .font(.app(.caption))
           .foregroundColor(.appMutedForegroundAdaptive.opacity(0.7))
       }
 
@@ -214,19 +214,19 @@ struct NotificationsView: View {
           } label: {
             VStack(alignment: .leading, spacing: 8) {
               Text(rec.mediaTitle ?? "")
-                .font(.body.weight(.semibold))
+                .font(.app(.body, .medium))
                 .foregroundColor(.appForegroundAdaptive)
                 .lineLimit(2)
 
               if let msg = rec.message, !msg.isEmpty {
                 Text("\"\(msg)\"")
-                  .font(.subheadline)
+                  .font(.app(.subheadline))
                   .foregroundColor(.appMutedForegroundAdaptive)
                   .italic()
                   .lineLimit(3)
               } else if let overview = rec.mediaOverview, !overview.isEmpty {
                 Text(overview)
-                  .font(.subheadline)
+                  .font(.app(.subheadline))
                   .foregroundColor(.appMutedForegroundAdaptive)
                   .lineLimit(3)
               }
@@ -242,7 +242,7 @@ struct NotificationsView: View {
                 Image(systemName: "xmark")
                   .font(.system(size: 11, weight: .semibold))
                 Text(strings.decline)
-                  .font(.subheadline.weight(.medium))
+                  .font(.app(.subheadline, .medium))
               }
               .foregroundColor(.appMutedForegroundAdaptive)
               .padding(.horizontal, 14)
@@ -258,7 +258,7 @@ struct NotificationsView: View {
                 Image(systemName: "plus")
                   .font(.system(size: 11, weight: .semibold))
                 Text(strings.watchlist)
-                  .font(.subheadline.weight(.medium))
+                  .font(.app(.subheadline, .medium))
               }
               .foregroundColor(.appBackgroundAdaptive)
               .padding(.horizontal, 14)

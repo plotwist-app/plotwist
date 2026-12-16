@@ -172,7 +172,7 @@ struct DiscoverTabView: View {
               .frame(width: 1.5)
           }
           Text(part)
-            .font(.footnote.weight(.medium))
+            .font(.app(.footnote, .medium))
             .foregroundColor(.appForegroundAdaptive)
         }
       }
@@ -190,9 +190,9 @@ struct DiscoverTabView: View {
         if let region = preferencesManager.watchRegion {
           HStack(spacing: 4) {
             Text(flagEmoji(for: region))
-              .font(.system(size: 14))
+              .font(.app(size: 14))
             Text(regionName(for: region))
-              .font(.footnote.weight(.medium))
+              .font(.app(.footnote, .medium))
               .foregroundColor(.appForegroundAdaptive)
           }
         }
@@ -227,7 +227,7 @@ struct DiscoverTabView: View {
 
           if selectedProviders.count > 5 {
             Text("+\(selectedProviders.count - 5)")
-              .font(.footnote.weight(.medium))
+              .font(.app(.footnote, .medium))
               .foregroundColor(.appMutedForegroundAdaptive)
           }
         }
@@ -245,11 +245,11 @@ struct DiscoverTabView: View {
       HStack(spacing: 6) {
         if let prefix {
           Text(prefix)
-            .font(.system(size: 14))
+            .font(.app(size: 14))
         }
 
         Text(text)
-          .font(.footnote.weight(.medium))
+          .font(.app(.footnote, .medium))
           .foregroundColor(.appForegroundAdaptive)
       }
       .padding(.horizontal, 12)
@@ -306,7 +306,7 @@ struct DiscoverTabView: View {
       } label: {
         HStack(spacing: 6) {
           Text(section.title)
-            .font(.title3.bold())
+            .font(.app(.title3, .medium))
             .foregroundColor(.appForegroundAdaptive)
 
           Image(systemName: "chevron.right")
@@ -319,15 +319,9 @@ struct DiscoverTabView: View {
 
       LazyVGrid(columns: gridColumns, spacing: 12) {
         ForEach(section.items.prefix(18)) { item in
-          NavigationLink {
-            MediaDetailView(
-              mediaId: item.id,
-              mediaType: section.mediaType
-            )
-          } label: {
+          MediaLink(item: item, mediaType: section.mediaType) {
             PosterCard(result: item)
           }
-          .buttonStyle(.plain)
         }
       }
     }
@@ -407,10 +401,10 @@ struct DiscoverTabView: View {
         .font(.system(size: 40))
         .foregroundColor(.appMutedForegroundAdaptive.opacity(0.5))
       Text(strings.discover)
-        .font(.title2.bold())
+        .font(.app(.title2, .medium))
         .foregroundColor(.appForegroundAdaptive)
       Text(strings.resultsBasedOnPreferences)
-        .font(.subheadline)
+        .font(.app(.subheadline))
         .foregroundColor(.appMutedForegroundAdaptive)
       Spacer()
     }

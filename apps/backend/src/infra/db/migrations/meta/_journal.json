@@ -491,6 +491,13 @@
       "when": 1777928400000,
       "tag": "20260904180000_together_maybe",
       "breakpoints": true
+    },
+    {
+      "idx": 70,
+      "version": "7",
+      "when": 1797336000000,
+      "tag": "20261215120000_together_prompt",
+      "breakpoints": true
     }
   ]
 }

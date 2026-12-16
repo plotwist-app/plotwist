@@ -104,13 +104,13 @@ struct LoginView: View {
           
           // Title
           Text(strings.welcomeTitle)
-            .font(.system(size: 28, weight: .bold))
+            .font(.app(size: 28, weight: .medium))
             .foregroundColor(.white)
             .padding(.bottom, 8)
           
           // Description
           Text(strings.welcomeDescription)
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundColor(.white.opacity(0.7))
             .padding(.bottom, 24)
           
@@ -121,7 +121,7 @@ struct LoginView: View {
               showLoginSheet = true
             } label: {
               Text(strings.accessButton)
-                .font(.system(size: 16, weight: .semibold))
+                .font(.app(size: 16, weight: .medium))
                 .foregroundColor(.black)
                 .frame(maxWidth: .infinity)
                 .frame(height: 52)
@@ -134,7 +134,7 @@ struct LoginView: View {
               showSignUpSheet = true
             } label: {
               Text(strings.createAccount)
-                .font(.system(size: 16, weight: .semibold))
+                .font(.app(size: 16, weight: .medium))
                 .foregroundColor(.white.opacity(0.7))
                 .frame(maxWidth: .infinity)
                 .frame(height: 52)
@@ -147,7 +147,7 @@ struct LoginView: View {
               NotificationCenter.default.post(name: .authChanged, object: nil)
             } label: {
               Text("Debug: Open Onboarding")
-                .font(.system(size: 13, weight: .medium))
+                .font(.app(size: 13, weight: .medium))
                 .foregroundColor(.white.opacity(0.35))
                 .frame(maxWidth: .infinity)
                 .frame(height: 36)
@@ -158,7 +158,7 @@ struct LoginView: View {
           if let url = URL(string: "https://plotwist.app/\(Language.current.rawValue)/privacy") {
             Link(destination: url) {
               Text(strings.privacyPolicy)
-                .font(.caption)
+                .font(.app(.caption))
                 .foregroundColor(.white.opacity(0.4))
                 .frame(maxWidth: .infinity)
             }
@@ -319,7 +319,7 @@ struct LoginFormSheet: View {
         
         // Title
         Text(strings.accessButton)
-          .font(.title3.bold())
+          .font(.app(.title3, .medium))
           .foregroundColor(.appForegroundAdaptive)
           .frame(maxWidth: .infinity, alignment: .center)
         
@@ -336,21 +336,21 @@ struct LoginFormSheet: View {
           // Divider with "or"
           HStack {
             Rectangle()
-              .fill(Color.appBorderAdaptive)
+              .fill(Color.appDividerAdaptive)
               .frame(height: 1)
             Text(strings.or)
-              .font(.caption)
+              .font(.app(.caption))
               .foregroundColor(.appMutedForegroundAdaptive)
               .padding(.horizontal, 12)
             Rectangle()
-              .fill(Color.appBorderAdaptive)
+              .fill(Color.appDividerAdaptive)
               .frame(height: 1)
           }
           
           // Login Field
           VStack(alignment: .leading, spacing: 6) {
             Text(strings.loginLabel)
-              .font(.subheadline.weight(.medium))
+              .font(.app(.subheadline, .medium))
               .foregroundColor(.appForegroundAdaptive)
             TextField(strings.loginPlaceholder, text: $login)
               .textInputAutocapitalization(.never)
@@ -363,7 +363,7 @@ struct LoginFormSheet: View {
           // Password Field
           VStack(alignment: .leading, spacing: 6) {
             Text(strings.passwordLabel)
-              .font(.subheadline.weight(.medium))
+              .font(.app(.subheadline, .medium))
               .foregroundColor(.appForegroundAdaptive)
             HStack(spacing: 8) {
               ZStack {
@@ -393,7 +393,7 @@ struct LoginFormSheet: View {
           
           if let error {
             Text(error)
-              .font(.caption)
+              .font(.app(.caption))
               .foregroundColor(.appDestructive)
           }
           
@@ -405,7 +405,7 @@ struct LoginFormSheet: View {
                   .tint(.appBackgroundAdaptive)
               } else {
                 Text(strings.accessButton)
-                  .fontWeight(.semibold)
+                  .fontWeight(.medium)
               }
             }
             .frame(maxWidth: .infinity)
@@ -505,11 +505,11 @@ struct SignUpFormSheet: View {
         // Title
         VStack(spacing: 8) {
           Text(showUsernameStep ? strings.selectUsername : strings.createAccount)
-            .font(.title3.bold())
+            .font(.app(.title3, .medium))
             .foregroundColor(.appForegroundAdaptive)
           
           Text(showUsernameStep ? strings.selectUsernameDescription : strings.startYourJourney)
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundColor(.appMutedForegroundAdaptive)
             .multilineTextAlignment(.center)
         }
@@ -520,7 +520,7 @@ struct SignUpFormSheet: View {
             // Name Field
             VStack(alignment: .leading, spacing: 6) {
               Text(strings.name)
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .foregroundColor(.appForegroundAdaptive)
               TextField(strings.onboardingNamePlaceholder, text: $displayName)
                 .autocorrectionDisabled()
@@ -532,7 +532,7 @@ struct SignUpFormSheet: View {
             // Username Field
             VStack(alignment: .leading, spacing: 6) {
               Text(strings.username)
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .foregroundColor(.appForegroundAdaptive)
               TextField(strings.usernamePlaceholder, text: $username)
                 .textInputAutocapitalization(.never)
@@ -544,7 +544,7 @@ struct SignUpFormSheet: View {
             
             if let error {
               Text(error)
-                .font(.caption)
+                .font(.app(.caption))
                 .foregroundColor(.appDestructive)
             }
             
@@ -556,7 +556,7 @@ struct SignUpFormSheet: View {
                     .tint(.appBackgroundAdaptive)
                 } else {
                   Text(strings.finishSignUp)
-                    .fontWeight(.semibold)
+                    .fontWeight(.medium)
                 }
               }
               .frame(maxWidth: .infinity)
@@ -588,21 +588,21 @@ struct SignUpFormSheet: View {
             // Divider with "or"
             HStack {
               Rectangle()
-                .fill(Color.appBorderAdaptive)
+                .fill(Color.appDividerAdaptive)
                 .frame(height: 1)
               Text(strings.or)
-                .font(.caption)
+                .font(.app(.caption))
                 .foregroundColor(.appMutedForegroundAdaptive)
                 .padding(.horizontal, 12)
               Rectangle()
-                .fill(Color.appBorderAdaptive)
+                .fill(Color.appDividerAdaptive)
                 .frame(height: 1)
             }
             
             // Email Field
             VStack(alignment: .leading, spacing: 6) {
               Text(strings.emailLabel)
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .foregroundColor(.appForegroundAdaptive)
               TextField(strings.emailPlaceholder, text: $email)
                 .textInputAutocapitalization(.never)
@@ -616,7 +616,7 @@ struct SignUpFormSheet: View {
             // Password Field
             VStack(alignment: .leading, spacing: 6) {
               Text(strings.passwordLabel)
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .foregroundColor(.appForegroundAdaptive)
               HStack(spacing: 8) {
                 ZStack {
@@ -646,7 +646,7 @@ struct SignUpFormSheet: View {
             
             if let error {
               Text(error)
-                .font(.caption)
+                .font(.app(.caption))
                 .foregroundColor(.appDestructive)
             }
             
@@ -658,7 +658,7 @@ struct SignUpFormSheet: View {
                     .tint(.appBackgroundAdaptive)
                 } else {
                   Text(strings.continueButton)
-                    .fontWeight(.semibold)
+                    .fontWeight(.medium)
                 }
               }
               .frame(maxWidth: .infinity)

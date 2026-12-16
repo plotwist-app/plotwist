@@ -15,7 +15,7 @@ struct ProStatsRatingInsightsCard: View {
         HStack(alignment: .center, spacing: 16) {
           HStack(alignment: .firstTextBaseline, spacing: 6) {
             Text(String(format: "%.1f", insights.averageRating))
-              .font(.system(size: 32, weight: .bold, design: .rounded))
+              .font(.app(size: 32, weight: .medium))
               .foregroundColor(.appForegroundAdaptive)
             Image(systemName: "star.fill")
               .font(.system(size: 18))
@@ -28,10 +28,10 @@ struct ProStatsRatingInsightsCard: View {
 
           VStack(alignment: .leading, spacing: 2) {
             Text("\(insights.totalReviews) \(strings.reviewsLabel)")
-              .font(.system(size: 15, weight: .semibold, design: .rounded))
+              .font(.app(size: 15, weight: .medium))
               .foregroundColor(.appForegroundAdaptive)
             Text(strings.avgRating)
-              .font(.system(size: 12, weight: .medium))
+              .font(.app(size: 12, weight: .medium))
               .foregroundColor(.appMutedForegroundAdaptive)
           }
 
@@ -39,11 +39,11 @@ struct ProStatsRatingInsightsCard: View {
 
           VStack(alignment: .trailing, spacing: 2) {
             Text(strings.mostGiven)
-              .font(.system(size: 11, weight: .medium))
+              .font(.app(size: 11, weight: .medium))
               .foregroundColor(.appMutedForegroundAdaptive)
             HStack(spacing: 3) {
               Text(String(format: "%.1f", insights.mostFrequentRating))
-                .font(.system(size: 16, weight: .bold, design: .rounded))
+                .font(.app(size: 16, weight: .medium))
                 .foregroundColor(.appForegroundAdaptive)
               Image(systemName: "star.fill")
                 .font(.system(size: 10))
@@ -66,7 +66,7 @@ struct ProStatsRatingInsightsCard: View {
       ForEach(sorted) { bucket in
         HStack(alignment: .center, spacing: 10) {
           Text(bucket.rating.truncatingRemainder(dividingBy: 1) == 0 ? "\(Int(bucket.rating))" : String(format: "%.1f", bucket.rating))
-            .font(.system(size: 12, weight: .medium, design: .rounded))
+            .font(.app(size: 12, weight: .medium))
             .foregroundColor(.appMutedForegroundAdaptive)
             .frame(width: 20, alignment: .leading)
 
@@ -83,7 +83,7 @@ struct ProStatsRatingInsightsCard: View {
           .frame(height: 8)
 
           Text("\(bucket.count)")
-            .font(.system(size: 12, weight: .semibold, design: .rounded))
+            .font(.app(size: 12, weight: .medium))
             .foregroundColor(.appMutedForegroundAdaptive)
             .frame(width: 24, alignment: .trailing)
         }

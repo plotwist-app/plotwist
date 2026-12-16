@@ -35,12 +35,12 @@ struct LoginPromptSheet: View {
         // Content
         VStack(spacing: 8) {
           Text(showUsernameStep ? strings.selectUsername : strings.onboardingLoginTitle)
-            .font(.title2.bold())
+            .font(.app(.title2, .medium))
             .foregroundColor(.appForegroundAdaptive)
             .multilineTextAlignment(.center)
           
           Text(showUsernameStep ? strings.selectUsernameDescription : strings.onboardingLoginSubtitle)
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundColor(.appMutedForegroundAdaptive)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
@@ -53,7 +53,7 @@ struct LoginPromptSheet: View {
             // Name Field
             VStack(alignment: .leading, spacing: 6) {
               Text(strings.name)
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .foregroundColor(.appForegroundAdaptive)
               TextField(strings.onboardingNamePlaceholder, text: $displayName)
                 .autocorrectionDisabled()
@@ -65,7 +65,7 @@ struct LoginPromptSheet: View {
             // Username Field
             VStack(alignment: .leading, spacing: 6) {
               Text(strings.username)
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .foregroundColor(.appForegroundAdaptive)
               TextField(strings.usernamePlaceholder, text: $username)
                 .textInputAutocapitalization(.never)
@@ -77,7 +77,7 @@ struct LoginPromptSheet: View {
             
             if let error {
               Text(error)
-                .font(.caption)
+                .font(.app(.caption))
                 .foregroundColor(.appDestructive)
             }
             
@@ -89,7 +89,7 @@ struct LoginPromptSheet: View {
                     .tint(.appBackgroundAdaptive)
                 } else {
                   Text(strings.finishSignUp)
-                    .fontWeight(.semibold)
+                    .fontWeight(.medium)
                 }
               }
               .frame(maxWidth: .infinity)
@@ -120,21 +120,21 @@ struct LoginPromptSheet: View {
             // Divider with "or"
             HStack {
               Rectangle()
-                .fill(Color.appBorderAdaptive)
+                .fill(Color.appDividerAdaptive)
                 .frame(height: 1)
               Text(strings.or)
-                .font(.caption)
+                .font(.app(.caption))
                 .foregroundColor(.appMutedForegroundAdaptive)
                 .padding(.horizontal, 12)
               Rectangle()
-                .fill(Color.appBorderAdaptive)
+                .fill(Color.appDividerAdaptive)
                 .frame(height: 1)
             }
             
             // Login Field
             VStack(alignment: .leading, spacing: 6) {
               Text(strings.loginLabel)
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .foregroundColor(.appForegroundAdaptive)
               TextField(strings.loginPlaceholder, text: $login)
                 .textInputAutocapitalization(.never)
@@ -147,7 +147,7 @@ struct LoginPromptSheet: View {
             // Password Field
             VStack(alignment: .leading, spacing: 6) {
               Text(strings.passwordLabel)
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .foregroundColor(.appForegroundAdaptive)
               HStack(spacing: 8) {
                 ZStack {
@@ -177,7 +177,7 @@ struct LoginPromptSheet: View {
             
             if let error {
               Text(error)
-                .font(.caption)
+                .font(.app(.caption))
                 .foregroundColor(.appDestructive)
             }
             
@@ -189,7 +189,7 @@ struct LoginPromptSheet: View {
                     .tint(.appBackgroundAdaptive)
                 } else {
                   Text(strings.accessButton)
-                    .fontWeight(.semibold)
+                    .fontWeight(.medium)
                 }
               }
               .frame(maxWidth: .infinity)
@@ -209,7 +209,7 @@ struct LoginPromptSheet: View {
           onSkip()
         }) {
           Text(strings.onboardingNotNow)
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundColor(.appMutedForegroundAdaptive)
         }
         .padding(.bottom, 4)

@@ -26,6 +26,7 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0",
     "@aws-sdk/client-s3": "^3.962.0",
     "@aws-sdk/client-sqs": "^3.962.0",
     "@aws-sdk/lib-storage": "^3.962.0",

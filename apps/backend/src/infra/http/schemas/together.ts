@@ -11,6 +11,8 @@ export const createTogetherRoomBodySchema = z.object({
   watchRegion: z.string().min(2).max(5).optional().default('BR'),
   maxRuntime: z.number().int().positive().nullable().optional(),
   mood: togetherMoodSchema.optional().default('ANY'),
+  prompt: z.string().max(400).nullable().optional(),
+  pickIds: z.array(z.number().int()).max(40).optional().default([]),
 })
 
 export const togetherCodeParamsSchema = z.object({
@@ -39,6 +41,8 @@ const togetherRoomSchema = z.object({
   watchRegion: z.string(),
   maxRuntime: z.number().nullable(),
   mood: togetherMoodSchema,
+  prompt: z.string().nullable().optional(),
+  pickIds: z.array(z.number()).nullable().optional(),
   maxParticipants: z.literal(MAX_TOGETHER_PARTICIPANTS),
   createdAt: z.string(),
 })
@@ -81,6 +85,15 @@ export const getTogetherRoomResponseSchema = {
         mediaType: z.string(),
       })
     ),
+    taste: z.object({
+      seen: z.array(z.number()),
+      wanted: z.array(
+        z.object({
+          tmdbId: z.number(),
+          participantIds: z.array(z.string().uuid()),
+        })
+      ),
+    }),
   }),
   401: z.object({ message: z.string() }),
   404: z.object({ message: z.string() }),
@@ -107,6 +120,7 @@ export const createTogetherSwipeResponseSchema = {
         likeCount: z.number(),
         maybeCount: z.number(),
         interestCount: z.number(),
+        participantIds: z.array(z.string()).optional(),
         matchPercent: z.number(),
       })
       .nullable(),
@@ -129,6 +143,7 @@ export const getTogetherMatchesResponseSchema = {
         likeCount: z.number(),
         maybeCount: z.number(),
         interestCount: z.number(),
+        participantIds: z.array(z.string()).optional(),
         matchPercent: z.number(),
         highlighted: z.boolean().optional(),
       })
@@ -136,4 +151,29 @@ export const getTogetherMatchesResponseSchema = {
   }),
   401: z.object({ message: z.string() }),
   404: z.object({ message: z.string() }),
+}
+
+export const interpretTogetherPromptBodySchema = z.object({
+  text: z.string().trim().min(3).max(400),
+  language: z
+    .enum(['en-US', 'es-ES', 'fr-FR', 'it-IT', 'de-DE', 'pt-BR', 'ja-JP'])
+    .optional()
+    .default('en-US'),
+})
+
+const togetherPickSchema = z.object({
+  tmdbId: z.number(),
+  title: z.string(),
+  posterPath: z.string().nullable(),
+  releaseDate: z.string().nullable(),
+})
+
+export const interpretTogetherPromptResponseSchema = {
+  200: z.object({
+    chips: z.array(z.string()),
+    references: z.array(togetherPickSchema.extend({ excluded: z.boolean() })),
+    picks: z.array(togetherPickSchema),
+    askedForSeries: z.boolean(),
+  }),
+  503: z.object({ message: z.string() }),
 }

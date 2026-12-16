@@ -145,7 +145,7 @@ struct SocialLoginButton: View {
         }
 
         Text(title)
-          .font(.system(size: 16, weight: .semibold))
+          .font(.app(size: 16, weight: .medium))
       }
       .foregroundColor(provider.foregroundColor)
       .frame(maxWidth: .infinity)

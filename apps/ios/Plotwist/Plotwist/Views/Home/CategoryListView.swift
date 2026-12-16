@@ -98,7 +98,7 @@ struct CategoryTabsView<Tab: CategoryTab>: View where Tab.AllCases: RandomAccess
           } label: {
             VStack(spacing: 8) {
               Text(tab.title)
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .foregroundColor(
                   tab.isDisabled
                     ? .appMutedForegroundAdaptive.opacity(0.5)
@@ -131,7 +131,7 @@ struct CategoryTabsView<Tab: CategoryTab>: View where Tab.AllCases: RandomAccess
     }
     .overlay(
       Rectangle()
-        .fill(Color.appBorderAdaptive)
+        .fill(Color.appDividerAdaptive)
         .frame(height: 1),
       alignment: .bottom
     )
@@ -212,12 +212,9 @@ struct CategoryListView: View {
 
           LazyVGrid(columns: columns, spacing: 16) {
             ForEach(gridItems) { item in
-              NavigationLink {
-                MediaDetailView(mediaId: item.id, mediaType: mediaType)
-              } label: {
+              MediaLink(item: item, mediaType: mediaType) {
                 CategoryPosterCard(item: item)
               }
-              .buttonStyle(.plain)
               .transition(.identity)
               .onAppear {
                 if item.id == items.suffix(6).first?.id && hasMorePages && !isLoadingMore {
@@ -280,7 +277,7 @@ struct CategoryListView: View {
         if let genreText = categoryGenreSummary {
           Button { showPreferences = true } label: {
             Text(genreText)
-              .font(.footnote.weight(.medium))
+              .font(.app(.footnote, .medium))
               .foregroundColor(.appForegroundAdaptive)
               .padding(.horizontal, 12)
               .frame(height: 34)
@@ -297,9 +294,9 @@ struct CategoryListView: View {
               if let region = preferencesManager.watchRegion {
                 HStack(spacing: 4) {
                   Text(flagEmoji(for: region))
-                    .font(.system(size: 14))
+                    .font(.app(size: 14))
                   Text(regionName(for: region))
-                    .font(.footnote.weight(.medium))
+                    .font(.app(.footnote, .medium))
                     .foregroundColor(.appForegroundAdaptive)
                 }
               }
@@ -330,7 +327,7 @@ struct CategoryListView: View {
 
                 if categorySelectedProviders.count > 5 {
                   Text("+\(categorySelectedProviders.count - 5)")
-                    .font(.footnote.weight(.medium))
+                    .font(.app(.footnote, .medium))
                     .foregroundColor(.appMutedForegroundAdaptive)
                 }
               }
@@ -402,7 +399,7 @@ struct CategoryListView: View {
             Spacer()
 
             Text(title)
-              .font(.headline)
+              .font(.app(.headline, .medium))
               .foregroundColor(.appForegroundAdaptive)
 
             Spacer()
@@ -422,7 +419,7 @@ struct CategoryListView: View {
             CategoryTabsView(selectedTab: $selectedAnimeType)
           } else {
             Rectangle()
-              .fill(Color.appBorderAdaptive)
+              .fill(Color.appDividerAdaptive)
               .frame(height: 1)
           }
         }

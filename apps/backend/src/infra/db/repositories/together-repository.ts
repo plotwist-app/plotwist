@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, inArray, type SQL, sql } from 'drizzle-orm'
 import { db } from '..'
+import { userItems } from '../schema'
 import {
   togetherParticipants,
   togetherRooms,
@@ -14,6 +15,8 @@ export async function insertTogetherRoomWithHost(
     watchRegion?: string
     maxRuntime?: number | null
     mood?: 'FUN' | 'SUSPENSE' | 'COMFORT' | 'ANY'
+    prompt?: string | null
+    pickIds?: number[]
   },
   hostValues: {
     displayName: string
@@ -169,6 +172,9 @@ function selectTogetherMatchesWhere(where: SQL | undefined) {
       likeCount: sql<number>`count(*) filter (where ${togetherSwipes.decision} = 'LIKE')::int`,
       maybeCount: sql<number>`count(*) filter (where ${togetherSwipes.decision} = 'MAYBE')::int`,
       interestCount: sql<number>`count(distinct ${togetherSwipes.participantId})::int`,
+      participantIds: sql<
+        string[]
+      >`array_agg(distinct ${togetherSwipes.participantId}::text)`,
     })
     .from(togetherSwipes)
     .where(where)
@@ -205,4 +211,22 @@ export async function selectTogetherMatch(input: {
     )
   )
   return match ?? null
+}
+
+export async function selectTogetherGroupTaste(userIds: string[]) {
+  if (userIds.length === 0) return []
+  return db
+    .select({
+      userId: userItems.userId,
+      tmdbId: userItems.tmdbId,
+      status: userItems.status,
+    })
+    .from(userItems)
+    .where(
+      and(
+        inArray(userItems.userId, userIds),
+        eq(userItems.mediaType, 'MOVIE'),
+        inArray(userItems.status, ['WATCHED', 'WATCHLIST'])
+      )
+    )
 }

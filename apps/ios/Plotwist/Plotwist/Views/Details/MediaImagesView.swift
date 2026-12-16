@@ -37,7 +37,7 @@ struct MediaImagesView: View {
             Spacer()
 
             Text(L10n.current.images)
-              .font(.headline)
+              .font(.app(.headline, .medium))
               .foregroundColor(.appForegroundAdaptive)
 
             Spacer()
@@ -49,7 +49,7 @@ struct MediaImagesView: View {
           .padding(.vertical, 16)
 
           Rectangle()
-            .fill(Color.appBorderAdaptive)
+            .fill(Color.appDividerAdaptive)
             .frame(height: 1)
         }
 
@@ -77,7 +77,7 @@ struct MediaImagesView: View {
               .font(.system(size: 48))
               .foregroundColor(.appMutedForegroundAdaptive)
             Text(L10n.current.noImagesFound)
-              .font(.subheadline)
+              .font(.app(.subheadline))
               .foregroundColor(.appMutedForegroundAdaptive)
           }
           Spacer()

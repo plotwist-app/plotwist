@@ -40,12 +40,12 @@ struct OnboardingGenresContent: View {
       // Header
       VStack(spacing: 8) {
         Text(strings.onboardingGenresTitle)
-          .font(.system(size: 28, weight: .bold))
+          .font(.app(size: 28, weight: .medium))
           .foregroundColor(.appForegroundAdaptive)
           .multilineTextAlignment(.center)
         
         Text(strings.onboardingGenresSubtitle)
-          .font(.subheadline)
+          .font(.app(.subheadline))
           .foregroundColor(.appMutedForegroundAdaptive)
           .multilineTextAlignment(.center)
       }
@@ -82,7 +82,7 @@ struct OnboardingGenresContent: View {
         onContinue()
       }) {
         Text(buttonLabel)
-          .font(.system(size: 16, weight: .semibold))
+          .font(.app(size: 16, weight: .medium))
           .foregroundColor(canContinue ? .appBackgroundAdaptive : .appMutedForegroundAdaptive)
           .frame(maxWidth: .infinity)
           .frame(height: 52)
@@ -112,7 +112,7 @@ struct GenreChip: View {
   var body: some View {
     Button(action: action) {
       Text(genre.name)
-        .font(.caption)
+        .font(.app(.caption))
         .foregroundColor(isSelected ? .appBackgroundAdaptive : .appForegroundAdaptive)
         .padding(.horizontal, 10)
         .padding(.vertical, 6)

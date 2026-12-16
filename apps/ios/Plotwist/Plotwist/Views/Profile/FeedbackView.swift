@@ -102,7 +102,7 @@ struct FeedbackView: View {
         Spacer()
 
         Text(strings.feedbackTitle)
-          .font(.title3.bold())
+          .font(.app(.title3, .medium))
           .foregroundColor(.appForegroundAdaptive)
 
         Spacer()
@@ -122,7 +122,7 @@ struct FeedbackView: View {
   private var typeSelector: some View {
     VStack(alignment: .leading, spacing: 12) {
       Text(strings.feedbackTypeLabel.uppercased())
-        .font(.system(size: 11, weight: .medium))
+        .font(.app(size: 11, weight: .medium))
         .tracking(1.5)
         .foregroundColor(.appMutedForegroundAdaptive)
       
@@ -140,7 +140,7 @@ struct FeedbackView: View {
                 .foregroundColor(selectedType == type ? type.color : .appMutedForegroundAdaptive)
               
               Text(type.displayName(strings: strings))
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .foregroundColor(selectedType == type ? .appForegroundAdaptive : .appMutedForegroundAdaptive)
             }
             .frame(maxWidth: .infinity)
@@ -167,13 +167,13 @@ struct FeedbackView: View {
   private var descriptionField: some View {
     VStack(alignment: .leading, spacing: 12) {
       Text(strings.feedbackDescriptionLabel.uppercased())
-        .font(.system(size: 11, weight: .medium))
+        .font(.app(size: 11, weight: .medium))
         .tracking(1.5)
         .foregroundColor(.appMutedForegroundAdaptive)
       
       ZStack(alignment: .topLeading) {
         TextEditor(text: $description)
-          .font(.subheadline)
+          .font(.app(.subheadline))
           .foregroundColor(.appForegroundAdaptive)
           .scrollContentBackground(.hidden)
           .frame(minHeight: 120)
@@ -189,7 +189,7 @@ struct FeedbackView: View {
         
         if description.isEmpty {
           Text(strings.feedbackDescriptionPlaceholder)
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundColor(.appMutedForegroundAdaptive.opacity(0.6))
             .padding(.horizontal, 16)
             .padding(.vertical, 20)
@@ -203,7 +203,7 @@ struct FeedbackView: View {
   private var screenshotSection: some View {
     VStack(alignment: .leading, spacing: 12) {
       Text(strings.feedbackScreenshotLabel.uppercased())
-        .font(.system(size: 11, weight: .medium))
+        .font(.app(size: 11, weight: .medium))
         .tracking(1.5)
         .foregroundColor(.appMutedForegroundAdaptive)
       
@@ -236,7 +236,7 @@ struct FeedbackView: View {
             Image(systemName: "camera.fill")
               .font(.system(size: 14))
             Text(strings.feedbackAddScreenshot)
-              .font(.subheadline.weight(.medium))
+              .font(.app(.subheadline, .medium))
           }
           .foregroundColor(.appMutedForegroundAdaptive)
           .frame(maxWidth: .infinity)
@@ -260,7 +260,7 @@ struct FeedbackView: View {
     VStack(spacing: 8) {
       if let submitError {
         Text(submitError)
-          .font(.caption)
+          .font(.app(.caption))
           .foregroundColor(.appDestructive)
       }
       
@@ -273,7 +273,7 @@ struct FeedbackView: View {
               .tint(.appBackgroundAdaptive)
           }
           Text(strings.feedbackSubmit)
-            .font(.system(size: 16, weight: .semibold))
+            .font(.app(size: 16, weight: .medium))
         }
         .foregroundColor(.appBackgroundAdaptive)
         .frame(maxWidth: .infinity)

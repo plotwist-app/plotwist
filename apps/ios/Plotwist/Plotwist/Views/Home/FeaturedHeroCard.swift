@@ -40,21 +40,16 @@ struct FeaturedHeroCard: View {
 
         // Content overlay
         VStack(alignment: .leading, spacing: 6) {
-          // Label pill
-          Text(label.uppercased())
-            .font(.system(size: 10, weight: .bold))
-            .tracking(1.2)
-            .foregroundColor(.white.opacity(0.8))
-            .padding(.horizontal, 8)
-            .padding(.vertical, 3)
-            .background(Color.white.opacity(0.15))
-            .clipShape(Capsule())
-
           Spacer()
+
+          Text(label)
+            .font(.app(.footnote))
+            .foregroundColor(.white.opacity(0.85))
 
           // Title
           Text(item.displayTitle)
-            .font(.system(size: 22, weight: .bold))
+            .font(.app(.title2, .medium))
+            .tracking(-0.2)
             .foregroundColor(.white)
             .lineLimit(2)
 
@@ -62,8 +57,8 @@ struct FeaturedHeroCard: View {
           if let year = item.year {
             HStack(spacing: 6) {
               Text(year)
-                .font(.system(size: 13, weight: .medium))
-                .foregroundColor(.white.opacity(0.7))
+                .font(.app(.footnote))
+                .foregroundColor(.white.opacity(0.85))
 
               if let mediaType = item.mediaType {
                 Circle()
@@ -71,8 +66,8 @@ struct FeaturedHeroCard: View {
                   .frame(width: 3, height: 3)
 
                 Text(mediaType == "movie" ? L10n.current.movies : L10n.current.tvSeries)
-                  .font(.system(size: 13, weight: .medium))
-                  .foregroundColor(.white.opacity(0.7))
+                  .font(.app(.footnote))
+                  .foregroundColor(.white.opacity(0.85))
               }
             }
           }
@@ -80,10 +75,9 @@ struct FeaturedHeroCard: View {
         .padding(20)
       }
     }
-    .frame(height: 280)
+    .frame(height: 236)
     .clipShape(RoundedRectangle(cornerRadius: 24))
     .posterBorder(cornerRadius: 24)
-    .shadow(color: .black.opacity(0.2), radius: 16, x: 0, y: 8)
   }
 }
 
@@ -92,6 +86,6 @@ struct FeaturedHeroSkeleton: View {
   var body: some View {
     RoundedRectangle(cornerRadius: 24)
       .fill(Color.appBorderAdaptive)
-      .frame(height: 280)
+      .frame(height: 236)
   }
 }

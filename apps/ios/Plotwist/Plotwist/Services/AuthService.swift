@@ -353,10 +353,11 @@ class AuthService {
       throw AuthError.invalidResponse
     }
 
-    signOut()
+    await signOut()
   }
 
   // MARK: - Sign Out
+  @MainActor
   func signOut() {
     AnalyticsService.shared.track(.logout)
     AnalyticsService.shared.reset()
@@ -367,6 +368,7 @@ class AuthService {
     CollectionCache.shared.fullReset()
     SearchDataCache.shared.fullReset()
     ProfileReviewsCache.shared.invalidateAll()
+    ProfileStatsCache.shared.invalidateAll()
     UserItemService.shared.invalidateAllCache()
     ReviewService.shared.invalidateAllCache()
     

@@ -64,7 +64,7 @@ struct EditBiographyView: View {
         Spacer()
 
         Text(strings.biography)
-          .font(.title3.bold())
+          .font(.app(.title3, .medium))
           .foregroundColor(.appForegroundAdaptive)
 
         Spacer()
@@ -105,7 +105,7 @@ struct EditBiographyView: View {
   private var contentView: some View {
     VStack(alignment: .leading, spacing: 8) {
       Text(strings.biography)
-        .font(.subheadline.weight(.medium))
+        .font(.app(.subheadline, .medium))
         .foregroundColor(.appMutedForegroundAdaptive)
 
       TextEditor(text: $biography)
@@ -119,7 +119,7 @@ struct EditBiographyView: View {
           Group {
             if biography.isEmpty {
               Text(strings.biographyPlaceholder)
-                .font(.body)
+                .font(.app(.body))
                 .foregroundColor(.appMutedForegroundAdaptive)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 20)
@@ -131,7 +131,7 @@ struct EditBiographyView: View {
 
       if let error {
         Text(error)
-          .font(.caption)
+          .font(.app(.caption))
           .foregroundColor(.appDestructive)
       }
 

@@ -377,7 +377,9 @@ class TMDBService {
     sortBy: String = "popularity.desc",
     releaseDateGte: String? = nil,
     releaseDateLte: String? = nil,
-    voteCountGte: Int? = nil
+    voteCountGte: Int? = nil,
+    voteAverageGte: Double? = nil,
+    runtimeLte: Int? = nil
   ) async throws -> PaginatedResult {
     var urlString =
       "\(baseURL)/discover/movie?language=\(language)&sort_by=\(sortBy)&page=\(page)"
@@ -396,6 +398,12 @@ class TMDBService {
     }
     if let minVotes = voteCountGte {
       urlString += "&vote_count.gte=\(minVotes)"
+    }
+    if let minAverage = voteAverageGte {
+      urlString += "&vote_average.gte=\(minAverage)"
+    }
+    if let runtimeLte {
+      urlString += "&with_runtime.lte=\(runtimeLte)"
     }
 
     guard let url = URL(string: urlString) else {
@@ -431,7 +439,8 @@ class TMDBService {
     sortBy: String = "popularity.desc",
     airDateGte: String? = nil,
     airDateLte: String? = nil,
-    voteCountGte: Int? = nil
+    voteCountGte: Int? = nil,
+    voteAverageGte: Double? = nil
   ) async throws -> PaginatedResult {
     var urlString =
       "\(baseURL)/discover/tv?language=\(language)&sort_by=\(sortBy)&page=\(page)"
@@ -450,6 +459,9 @@ class TMDBService {
     }
     if let minVotes = voteCountGte {
       urlString += "&vote_count.gte=\(minVotes)"
+    }
+    if let minAverage = voteAverageGte {
+      urlString += "&vote_average.gte=\(minAverage)"
     }
 
     guard let url = URL(string: urlString) else {
@@ -1039,7 +1051,29 @@ struct Episode: Codable, Identifiable {
     guard let stillPath else { return nil }
     return URL(string: "https://image.tmdb.org/t/p/w500\(stillPath)")
   }
+
+  /// Still at full-width resolution.
+  var heroURL: URL? {
+    guard let stillPath else { return nil }
+    return URL(string: "https://image.tmdb.org/t/p/original\(stillPath)")
+  }
   
+  /// Episodes without a date have not been scheduled yet.
+  var hasAired: Bool {
+    guard let airDate, !airDate.isEmpty else { return false }
+    let formatter = DateFormatter()
+    formatter.locale = Locale(identifier: "en_US_POSIX")
+    formatter.dateFormat = "yyyy-MM-dd"
+    return airDate <= formatter.string(from: Date())
+  }
+
+  /// "S1 E3"
+  var code: String {
+    L10n.current.seasonEpisodeShort
+      .replacingOccurrences(of: "%s", with: "\(seasonNumber)")
+      .replacingOccurrences(of: "%e", with: "\(episodeNumber)")
+  }
+
   var formattedRuntime: String? {
     guard let runtime = runtime, runtime > 0 else { return nil }
     if runtime >= 60 {

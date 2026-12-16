@@ -62,11 +62,11 @@ struct TimeWatchedDetailView: View {
           VStack(alignment: .leading, spacing: 24) {
             VStack(alignment: .leading, spacing: 8) {
               Text(periodLabel)
-                .font(.system(size: 13, weight: .medium))
+                .font(.app(size: 13, weight: .medium))
                 .foregroundColor(.appMutedForegroundAdaptive)
 
               Text(String(format: strings.youSpentWatching, formatTotalHours(totalHours)))
-                .font(.system(size: 28, weight: .bold))
+                .font(.app(size: 28, weight: .medium))
                 .foregroundColor(.appForegroundAdaptive)
 
               if period == "all", let pct = percentileRank, pct > 0 {
@@ -74,7 +74,7 @@ struct TimeWatchedDetailView: View {
                   Image(systemName: "flame.fill")
                     .font(.system(size: 12))
                   Text(String(format: strings.topPercentile, pct))
-                    .font(.system(size: 14, weight: .medium))
+                    .font(.app(size: 14, weight: .medium))
                 }
                 .foregroundColor(Color(hex: "F59E0B"))
               } else {
@@ -83,11 +83,11 @@ struct TimeWatchedDetailView: View {
             }
 
             if movieHours > 0 || seriesHours > 0 {
-              Divider()
+              Hairline()
 
               VStack(alignment: .leading, spacing: 12) {
                 Text(strings.distribution)
-                  .font(.system(size: 13, weight: .medium))
+                  .font(.app(size: 13, weight: .medium))
                   .foregroundColor(.appMutedForegroundAdaptive)
 
                 movieSeriesSplitBar
@@ -98,7 +98,7 @@ struct TimeWatchedDetailView: View {
           .padding(.top, 16)
 
           if !dailyActivity.isEmpty {
-            Divider()
+            Hairline()
               .padding(.horizontal, 24)
               .padding(.top, 16)
 
@@ -108,7 +108,7 @@ struct TimeWatchedDetailView: View {
           }
 
           if !hourlyDistribution.isEmpty {
-            Divider()
+            Hairline()
               .padding(.horizontal, 24)
               .padding(.top, 16)
 
@@ -173,7 +173,7 @@ struct TimeWatchedDetailView: View {
           .font(.system(size: 11, weight: .bold))
 
         Text("\(sign)\(formatHoursMinutes(abs(delta))) vs \(strings.vsLastMonthShort.replacingOccurrences(of: "vs ", with: "")) (\(String(format: "%.0f%%", pctChange)))")
-          .font(.system(size: 14, weight: .medium))
+          .font(.app(size: 14, weight: .medium))
       }
       .foregroundColor(color)
     }
@@ -206,7 +206,7 @@ struct TimeWatchedDetailView: View {
 
     return VStack(alignment: .leading, spacing: 16) {
       Text(strings.peakTime)
-        .font(.system(size: 13, weight: .medium))
+        .font(.app(size: 13, weight: .medium))
         .foregroundColor(.appMutedForegroundAdaptive)
 
       if let peak = peakHourEntry, peak.count > 0 {
@@ -225,16 +225,16 @@ struct TimeWatchedDetailView: View {
       VStack(alignment: .leading, spacing: 2) {
         if let day = peakDay {
           Text("\(day) à \(slotLabel.lowercased())")
-            .font(.system(size: 22, weight: .bold))
+            .font(.app(size: 22, weight: .medium))
             .foregroundColor(.appForegroundAdaptive)
         } else {
           Text(slotLabel)
-            .font(.system(size: 22, weight: .bold))
+            .font(.app(size: 22, weight: .medium))
             .foregroundColor(.appForegroundAdaptive)
         }
 
         Text(hourLabel)
-          .font(.system(size: 14, weight: .medium, design: .rounded))
+          .font(.app(size: 14, weight: .medium))
           .foregroundColor(.appMutedForegroundAdaptive)
       }
 
@@ -242,10 +242,10 @@ struct TimeWatchedDetailView: View {
         ZStack(alignment: .bottom) {
           VStack(spacing: 0) {
             ForEach(0..<3, id: \.self) { _ in
-              Divider().opacity(0.2)
+              Hairline()
               Spacer()
             }
-            Divider().opacity(0.2)
+            Hairline()
           }
           .frame(height: barHeight)
 
@@ -276,7 +276,7 @@ struct TimeWatchedDetailView: View {
           Spacer()
           Text("23h")
         }
-        .font(.system(size: 9, weight: .medium, design: .rounded))
+        .font(.app(size: 9, weight: .medium))
         .foregroundColor(.appMutedForegroundAdaptive)
       }
     }
@@ -360,10 +360,10 @@ struct TimeWatchedDetailView: View {
             .frame(width: 8, height: 8)
           VStack(alignment: .leading, spacing: 1) {
             Text(strings.movies)
-              .font(.system(size: 13, weight: .semibold))
+              .font(.app(size: 13, weight: .medium))
               .foregroundColor(.appForegroundAdaptive)
-            Text("\(formatHoursMinutes(movieHours)) · \(String(format: "%.0f%%", moviePct * 100))")
-              .font(.system(size: 12))
+            Text("\(formatHoursMinutes(movieHours))\u{2002}·\u{2002}\(String(format: "%.0f%%", moviePct * 100))")
+              .font(.app(size: 12))
               .foregroundColor(.appMutedForegroundAdaptive)
           }
         }
@@ -376,10 +376,10 @@ struct TimeWatchedDetailView: View {
             .frame(width: 8, height: 8)
           VStack(alignment: .leading, spacing: 1) {
             Text(strings.series)
-              .font(.system(size: 13, weight: .semibold))
+              .font(.app(size: 13, weight: .medium))
               .foregroundColor(.appForegroundAdaptive)
-            Text("\(formatHoursMinutes(seriesHours)) · \(String(format: "%.0f%%", seriesPct * 100))")
-              .font(.system(size: 12))
+            Text("\(formatHoursMinutes(seriesHours))\u{2002}·\u{2002}\(String(format: "%.0f%%", seriesPct * 100))")
+              .font(.app(size: 12))
               .foregroundColor(.appMutedForegroundAdaptive)
           }
         }
@@ -403,7 +403,7 @@ struct TimeWatchedDetailView: View {
 
     return VStack(alignment: .leading, spacing: 12) {
       Text(strings.activity)
-        .font(.system(size: 13, weight: .medium))
+        .font(.app(size: 13, weight: .medium))
         .foregroundColor(.appMutedForegroundAdaptive)
 
       if isSingleMonthPeriod {
@@ -432,7 +432,7 @@ struct TimeWatchedDetailView: View {
     return LazyVGrid(columns: columns, spacing: calSpacing) {
       ForEach(0..<7, id: \.self) { col in
         Text(dayLabels[col])
-          .font(.system(size: 11, weight: .medium))
+          .font(.app(size: 11, weight: .medium))
           .foregroundColor(.appMutedForegroundAdaptive)
           .frame(height: 16)
       }
@@ -448,7 +448,7 @@ struct TimeWatchedDetailView: View {
               .aspectRatio(1, contentMode: .fit)
               .overlay(
                 Text("\(cell.dayNumber)")
-                  .font(.system(size: 13, weight: .medium, design: .rounded))
+                  .font(.app(size: 13, weight: .medium))
                   .foregroundColor(cell.hours > 0 ? .white : .appMutedForegroundAdaptive)
               )
           }
@@ -468,7 +468,7 @@ struct TimeWatchedDetailView: View {
           Spacer().frame(width: 28)
           ForEach(monthLabels, id: \.offset) { label in
             Text(label.name)
-              .font(.system(size: 9, weight: .medium))
+              .font(.app(size: 9, weight: .medium))
               .foregroundColor(.appMutedForegroundAdaptive)
               .frame(width: CGFloat(label.span) * (Self.cellSize + Self.cellSpacing), alignment: .leading)
           }
@@ -479,7 +479,7 @@ struct TimeWatchedDetailView: View {
             ForEach(0..<7, id: \.self) { row in
               if row == 1 || row == 3 || row == 5 {
                 Text(dayLabels[row])
-                  .font(.system(size: 9, weight: .medium))
+                  .font(.app(size: 9, weight: .medium))
                   .foregroundColor(.appMutedForegroundAdaptive)
                   .frame(width: 24, height: Self.cellSize)
               } else {
@@ -513,7 +513,7 @@ struct TimeWatchedDetailView: View {
   private var heatmapLegend: some View {
     HStack(spacing: 4) {
       Text(strings.less)
-        .font(.system(size: 10))
+        .font(.app(size: 10))
         .foregroundColor(.appMutedForegroundAdaptive)
 
       ForEach([0.0, 0.25, 0.5, 0.75, 1.0], id: \.self) { level in
@@ -525,7 +525,7 @@ struct TimeWatchedDetailView: View {
       }
 
       Text(strings.more)
-        .font(.system(size: 10))
+        .font(.app(size: 10))
         .foregroundColor(.appMutedForegroundAdaptive)
     }
   }

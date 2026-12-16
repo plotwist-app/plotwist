@@ -66,7 +66,7 @@ struct EditStreamingServicesView: View {
         Spacer()
 
         Text(strings.streamingServices)
-          .font(.title3.bold())
+          .font(.app(.title3, .medium))
           .foregroundColor(.appForegroundAdaptive)
 
         Spacer()
@@ -128,7 +128,7 @@ struct EditStreamingServicesView: View {
       Image(systemName: "info.circle")
         .font(.caption)
       Text(strings.streamingServicesHint)
-        .font(.caption)
+        .font(.app(.caption))
     }
     .foregroundColor(.appMutedForegroundAdaptive)
     .frame(maxWidth: .infinity, alignment: .leading)
@@ -173,7 +173,7 @@ struct EditStreamingServicesView: View {
           .cornerRadius(8)
 
           Text(provider.providerName)
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundColor(.appForegroundAdaptive)
 
           Spacer()

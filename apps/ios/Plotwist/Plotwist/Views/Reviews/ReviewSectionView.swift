@@ -5,150 +5,76 @@
 
 import SwiftUI
 
+struct ReviewSummary: Equatable {
+  let average: Double
+  let count: Int
+}
+
 // MARK: - Review Section
+/// Reviews of a movie or series. Pass `seasonNumber` / `episodeNumber` to narrow it down.
 struct ReviewSectionView: View {
   let mediaId: Int
   let mediaType: String
+  var seasonNumber: Int? = nil
+  var episodeNumber: Int? = nil
   let refreshId: UUID
   var mediaTitle: String? = nil
   var mediaPosterPath: String? = nil
   var mediaYear: String? = nil
-  var onEmptyStateTapped: (() -> Void)?
-  var onContentLoaded: ((Bool) -> Void)?
+  var onSummaryLoaded: ((ReviewSummary?) -> Void)?
 
   @State private var reviews: [ReviewListItem] = []
   @State private var isLoading = true
-  @State private var error: String?
   @State private var hasLoaded = false
 
   private let reviewsCache = MediaReviewsCache.shared
 
-  private var averageRating: Double {
-    guard !reviews.isEmpty else { return 0 }
+  private var apiMediaType: String {
+    mediaType == "movie" ? "MOVIE" : "TV_SHOW"
+  }
+
+  /// The cache and the full list screen only know whole titles.
+  private var isWholeTitle: Bool {
+    seasonNumber == nil && episodeNumber == nil
+  }
+
+  private var summary: ReviewSummary? {
+    guard !reviews.isEmpty else { return nil }
     let total = reviews.reduce(0) { $0 + $1.rating }
-    return total / Double(reviews.count)
+    return ReviewSummary(average: total / Double(reviews.count), count: reviews.count)
   }
 
   private var reviewsWithText: [ReviewListItem] {
     reviews.filter { !$0.review.isEmpty }
   }
 
-  /// Show at most 3 reviews in the preview
-  private var previewReviews: [ReviewListItem] {
-    Array(reviewsWithText.prefix(3))
-  }
-
   var body: some View {
     Group {
       if isLoading {
-        // Loading skeleton
-        VStack(spacing: 16) {
-          HStack(spacing: 6) {
-            RoundedRectangle(cornerRadius: 4)
-              .fill(Color.appBorderAdaptive)
-              .frame(width: 16, height: 16)
-            RoundedRectangle(cornerRadius: 4)
-              .fill(Color.appBorderAdaptive)
-              .frame(width: 30, height: 18)
-            Circle()
-              .fill(Color.appBorderAdaptive)
-              .frame(width: 4, height: 4)
-            RoundedRectangle(cornerRadius: 4)
-              .fill(Color.appBorderAdaptive)
-              .frame(width: 80, height: 14)
-          }
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .padding(.horizontal, 24)
-        }
-      } else if reviews.isEmpty {
-        // No reviews - show nothing
-        EmptyView()
-      } else {
-        // Has reviews - show content
-        VStack(spacing: 0) {
-          // Rating header
-          HStack(spacing: 6) {
+        // Most seasons and episodes have none, so nothing is promised there.
+        if isWholeTitle { ReviewSectionSkeleton() }
+      } else if let summary {
+        VStack(alignment: .leading, spacing: 20) {
+          HStack(spacing: 8) {
             Image(systemName: "star.fill")
-              .font(.system(size: 16))
+              .font(.system(size: 17))
               .foregroundColor(.appStarYellow)
-
-            Text(String(format: "%.1f", averageRating))
-              .font(.system(size: 18, weight: .semibold))
-              .foregroundColor(.appForegroundAdaptive)
-
-            Circle()
-              .fill(Color.appMutedForegroundAdaptive.opacity(0.5))
-              .frame(width: 4, height: 4)
-
-            Text(
-              "\(reviews.count) \(reviews.count == 1 ? L10n.current.reviewSingular.lowercased() : L10n.current.tabReviews.lowercased())"
-            )
-            .font(.subheadline)
-            .foregroundColor(.appMutedForegroundAdaptive)
+            DetailSectionTitle(text: "\(DetailFormat.rating(summary.average))\u{2002}·\u{2002}\(summary.label)")
           }
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .padding(.horizontal, 24)
+          .padding(.horizontal, DetailMetrics.horizontalPadding)
 
-          // Horizontal scrolling reviews
           if !reviewsWithText.isEmpty {
-            ScrollView(.horizontal, showsIndicators: false) {
-              HStack(alignment: .top, spacing: 0) {
-                ForEach(Array(reviewsWithText.enumerated()), id: \.element.id) { index, review in
-                  HStack(alignment: .top, spacing: 0) {
-                    NavigationLink {
-                      AllReviewsView(
-                        mediaId: mediaId,
-                        mediaType: mediaType,
-                        mediaTitle: mediaTitle,
-                        mediaPosterPath: mediaPosterPath,
-                        mediaYear: mediaYear,
-                        highlightedReviewId: review.id
-                      )
-                    } label: {
-                      ReviewItemView(review: review, lineLimit: 3)
-                    }
-                    .buttonStyle(.plain)
-                    .frame(width: min(UIScreen.main.bounds.width * 0.75, 300))
-                    .padding(.leading, index == 0 ? 24 : 0)
-                    .padding(.trailing, 24)
-
-                    // Vertical divider (except for last item)
-                    if index < reviewsWithText.count - 1 {
-                      Rectangle()
-                        .fill(Color.appBorderAdaptive.opacity(0.5))
-                        .frame(width: 1)
-                        .frame(height: 140)
-                        .padding(.trailing, 24)
-                    }
-                  }
-                }
-              }
-            }
-            .padding(.top, 16)
+            reviewsCarousel
           }
 
-          // See all button
-          if reviews.count >= 3 {
+          if isWholeTitle && reviews.count >= 3 {
             NavigationLink {
-              AllReviewsView(
-                mediaId: mediaId,
-                mediaType: mediaType,
-                mediaTitle: mediaTitle,
-                mediaPosterPath: mediaPosterPath,
-                mediaYear: mediaYear
-              )
+              allReviews()
             } label: {
-              Text(L10n.current.seeAll)
-                .font(.footnote.weight(.medium))
-                .foregroundColor(.appForegroundAdaptive)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 10)
-                .background(Color.appInputFilled)
-                .cornerRadius(10)
+              DetailMoreLabel(text: L10n.current.seeAll)
             }
-            .buttonStyle(.plain)
-            .padding(.horizontal, 24)
-            .padding(.top, 16)
+            .buttonStyle(DetailPressStyle())
+            .padding(.horizontal, DetailMetrics.horizontalPadding)
           }
         }
       }
@@ -164,44 +90,114 @@ struct ReviewSectionView: View {
     }
   }
 
-  private func restoreFromCache() {
-    let apiMediaType = mediaType == "movie" ? "MOVIE" : "TV_SHOW"
-    if let cached = reviewsCache.get(mediaId: mediaId, mediaType: apiMediaType) {
-      reviews = cached
-      isLoading = false
-      hasLoaded = true
-      onContentLoaded?(!cached.isEmpty)
+  private var reviewsCarousel: some View {
+    ScrollView(.horizontal, showsIndicators: false) {
+      HStack(alignment: .top, spacing: 24) {
+        ForEach(Array(reviewsWithText.prefix(10).enumerated()), id: \.element.id) { index, review in
+          if index > 0 {
+            Rectangle()
+              .fill(Color.appDividerAdaptive)
+              .frame(width: 1)
+          }
+
+          Group {
+            if isWholeTitle {
+              NavigationLink {
+                allReviews(highlighting: review.id)
+              } label: {
+                ReviewItemView(review: review, lineLimit: 3)
+              }
+              .buttonStyle(DetailPressStyle())
+            } else {
+              ReviewItemView(review: review, lineLimit: 3)
+            }
+          }
+          .frame(width: 280)
+        }
+      }
+      .fixedSize(horizontal: false, vertical: true)
+      .padding(.horizontal, DetailMetrics.horizontalPadding)
     }
   }
 
+  private func allReviews(highlighting id: String? = nil) -> AllReviewsView {
+    AllReviewsView(
+      mediaId: mediaId,
+      mediaType: mediaType,
+      mediaTitle: mediaTitle,
+      mediaPosterPath: mediaPosterPath,
+      mediaYear: mediaYear,
+      highlightedReviewId: id
+    )
+  }
+
+  // MARK: - Data
+
+  private func restoreFromCache() {
+    guard isWholeTitle,
+      let cached = reviewsCache.get(mediaId: mediaId, mediaType: apiMediaType)
+    else { return }
+    reviews = cached
+    isLoading = false
+    hasLoaded = true
+    onSummaryLoaded?(summary)
+  }
+
   private func loadReviews(forceReload: Bool = false) async {
-    guard !hasLoaded || forceReload else {
-      isLoading = false
-      onContentLoaded?(!reviews.isEmpty)
-      return
-    }
+    guard !hasLoaded || forceReload else { return }
 
-    isLoading = true
-    error = nil
-
-    let apiMediaType = mediaType == "movie" ? "MOVIE" : "TV_SHOW"
     do {
       let loaded = try await ReviewService.shared.getReviews(
         tmdbId: mediaId,
-        mediaType: apiMediaType
+        mediaType: apiMediaType,
+        seasonNumber: seasonNumber,
+        episodeNumber: episodeNumber
       )
-      withAnimation(.easeOut(duration: 0.3)) {
+      withAnimation(.easeOut(duration: 0.25)) {
         reviews = loaded
         isLoading = false
       }
-      hasLoaded = true
-      reviewsCache.set(mediaId: mediaId, mediaType: apiMediaType, reviews: loaded)
-      onContentLoaded?(!loaded.isEmpty)
+      if isWholeTitle {
+        reviewsCache.set(mediaId: mediaId, mediaType: apiMediaType, reviews: loaded)
+      }
     } catch {
-      self.error = error.localizedDescription
       isLoading = false
-      hasLoaded = true
-      onContentLoaded?(false)
     }
+    hasLoaded = true
+    onSummaryLoaded?(summary)
+  }
+}
+
+extension ReviewSummary {
+  /// "4 reviews", localized.
+  var label: String {
+    let word = count == 1 ? L10n.current.reviewSingular : L10n.current.tabReviews
+    return "\(count) \(word.lowercased())"
+  }
+}
+
+// MARK: - Skeleton
+private struct ReviewSectionSkeleton: View {
+  var body: some View {
+    VStack(alignment: .leading, spacing: 20) {
+      RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.badge)
+        .fill(Color.appBorderAdaptive)
+        .frame(width: 170, height: 24)
+
+      HStack(spacing: 10) {
+        Circle()
+          .fill(Color.appBorderAdaptive)
+          .frame(width: 44, height: 44)
+        RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.badge)
+          .fill(Color.appBorderAdaptive)
+          .frame(width: 110, height: 16)
+      }
+
+      RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.badge)
+        .fill(Color.appBorderAdaptive)
+        .frame(height: 60)
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .padding(.horizontal, DetailMetrics.horizontalPadding)
   }
 }

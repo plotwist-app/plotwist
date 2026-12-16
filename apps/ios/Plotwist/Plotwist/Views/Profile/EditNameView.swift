@@ -64,7 +64,7 @@ struct EditNameView: View {
         Spacer()
 
         Text(strings.name)
-          .font(.title3.bold())
+          .font(.app(.title3, .medium))
           .foregroundColor(.appForegroundAdaptive)
 
         Spacer()
@@ -105,7 +105,7 @@ struct EditNameView: View {
   private var contentView: some View {
     VStack(alignment: .leading, spacing: 8) {
       Text(strings.name)
-        .font(.subheadline.weight(.medium))
+        .font(.app(.subheadline, .medium))
         .foregroundColor(.appMutedForegroundAdaptive)
 
       TextField(strings.onboardingNamePlaceholder, text: $displayName)
@@ -116,7 +116,7 @@ struct EditNameView: View {
 
       if let error {
         Text(error)
-          .font(.caption)
+          .font(.app(.caption))
           .foregroundColor(.appDestructive)
       }
 

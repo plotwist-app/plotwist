@@ -25,11 +25,11 @@ struct PreferencesBadge: View {
           // Label + summary
           VStack(alignment: .leading, spacing: 2) {
             Text(badgeLabel)
-              .font(.system(size: 12, weight: .semibold))
+              .font(.app(size: 12, weight: .medium))
               .foregroundColor(.appForegroundAdaptive)
 
             Text(preferencesSummary)
-              .font(.system(size: 11))
+              .font(.app(size: 11))
               .foregroundColor(.appMutedForegroundAdaptive)
               .lineLimit(1)
           }
@@ -91,7 +91,7 @@ struct PreferencesBadge: View {
       return strings.resultsBasedOnPreferences
     }
 
-    return parts.joined(separator: " · ")
+    return parts.joined(separator: "\u{2002}·\u{2002}")
   }
 }
 
@@ -137,7 +137,7 @@ struct PreferencesQuickSheet: View {
               Spacer()
 
               Text(strings.preferences)
-                .font(.title3.bold())
+                .font(.app(.title3, .medium))
                 .foregroundColor(.appForegroundAdaptive)
 
               Spacer()
@@ -212,7 +212,7 @@ struct PreferencesQuickSheet: View {
         let types = preferencesManager.contentTypes
         if types.isEmpty {
           Text("-")
-            .font(.caption)
+            .font(.app(.caption))
             .foregroundColor(.appMutedForegroundAdaptive)
         } else {
           PreferencesFlowLayout(spacing: 8) {
@@ -236,7 +236,7 @@ struct PreferencesQuickSheet: View {
         let genres = preferencesManager.genreIds
         if genres.isEmpty {
           Text("-")
-            .font(.caption)
+            .font(.app(.caption))
             .foregroundColor(.appMutedForegroundAdaptive)
         } else {
           PreferencesFlowLayout(spacing: 8) {
@@ -276,7 +276,7 @@ struct PreferencesQuickSheet: View {
       } label: {
         PreferencesBadgeRow(label: strings.region) {
           Text(strings.notSet)
-            .font(.caption)
+            .font(.app(.caption))
             .foregroundColor(.appMutedForegroundAdaptive)
         }
       }
@@ -296,7 +296,7 @@ struct PreferencesQuickSheet: View {
         PreferencesBadgeRow(label: strings.streamingServices) {
           if selectedProviders.isEmpty {
             Text(strings.notSet)
-              .font(.caption)
+              .font(.app(.caption))
               .foregroundColor(.appMutedForegroundAdaptive)
           } else {
             PreferencesFlowLayout(spacing: 8) {
@@ -319,7 +319,7 @@ struct PreferencesQuickSheet: View {
     } else {
       PreferencesBadgeRow(label: strings.streamingServices) {
         Text(strings.selectRegionFirst)
-          .font(.caption)
+          .font(.app(.caption))
           .foregroundColor(.appMutedForegroundAdaptive)
       }
       .opacity(0.5)
@@ -363,7 +363,7 @@ struct PreferencesBadgeRow<Content: View>: View {
   var body: some View {
     HStack(alignment: .top, spacing: 16) {
       Text(label)
-        .font(.subheadline)
+        .font(.app(.subheadline))
         .foregroundColor(.appMutedForegroundAdaptive)
         .frame(width: 100, alignment: .topLeading)
         .multilineTextAlignment(.leading)
@@ -391,7 +391,7 @@ struct PreferencesItemBadge: View {
     HStack(spacing: 6) {
       if let prefix {
         Text(prefix)
-          .font(.caption)
+          .font(.app(.caption))
       }
 
       if let logoURL {
@@ -408,7 +408,7 @@ struct PreferencesItemBadge: View {
       }
 
       Text(text)
-        .font(.caption)
+        .font(.app(.caption))
         .foregroundColor(.appForegroundAdaptive)
     }
     .padding(.horizontal, 10)
@@ -513,7 +513,7 @@ struct RegionPickerSheet: View {
             Spacer()
 
             Text(strings.region)
-              .font(.title3.bold())
+              .font(.app(.title3, .medium))
               .foregroundColor(.appForegroundAdaptive)
 
             Spacer()
@@ -578,10 +578,10 @@ struct RegionPickerSheet: View {
                 } label: {
                   HStack(spacing: 12) {
                     Text(region.flagEmoji)
-                      .font(.title2)
+                      .font(.app(.title2))
 
                     Text(region.nativeName)
-                      .font(.subheadline)
+                      .font(.app(.subheadline))
                       .foregroundColor(.appForegroundAdaptive)
 
                     Spacer()
@@ -706,7 +706,7 @@ struct ServicesPickerSheet: View {
             Spacer()
 
             Text(strings.streamingServices)
-              .font(.title3.bold())
+              .font(.app(.title3, .medium))
               .foregroundColor(.appForegroundAdaptive)
 
             Spacer()
@@ -759,7 +759,7 @@ struct ServicesPickerSheet: View {
           Image(systemName: "info.circle")
             .font(.caption)
           Text(strings.streamingServicesHint)
-            .font(.caption)
+            .font(.app(.caption))
         }
         .foregroundColor(.appMutedForegroundAdaptive)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -795,7 +795,7 @@ struct ServicesPickerSheet: View {
                     .cornerRadius(8)
 
                     Text(provider.providerName)
-                      .font(.subheadline)
+                      .font(.app(.subheadline))
                       .foregroundColor(.appForegroundAdaptive)
 
                     Spacer()

@@ -34,12 +34,6 @@ struct HomeView: View {
         Image(systemName: "house.fill")
       }
 
-      Tab(value: 1) {
-        DiscoverTabView()
-      } label: {
-        Image(systemName: "sparkles")
-      }
-
       Tab(value: 3) {
         ProfileTabView()
       } label: {
@@ -51,6 +45,11 @@ struct HomeView: View {
       }
     }
     .tint(.appForegroundAdaptive)
+    .overlay(alignment: .bottom) {
+      // Clears both the tab bar and the fixed actions of the detail screens.
+      ToastOverlay()
+        .padding(.bottom, 72)
+    }
     .onChange(of: selectedTab) { newTab in
       // Intercept profile tab when in guest mode - show login prompt instead
       if newTab == 3 && isGuestMode {
@@ -93,13 +92,7 @@ struct HomeView: View {
 
       UITabBar.appearance().standardAppearance = appearance
       UITabBar.appearance().scrollEdgeAppearance = appearance
-      
-      // Show login prompt after a delay if in guest mode with local data
-      if isGuestMode && !onboardingService.hasSeenLoginPrompt && !onboardingService.localSavedTitles.isEmpty {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-          showLoginPrompt = true
-        }
-      }
+
     }
     .safeAreaInset(edge: .bottom) {
       Color.clear.frame(height: 24)

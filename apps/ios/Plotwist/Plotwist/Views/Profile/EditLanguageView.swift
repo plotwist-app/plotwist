@@ -47,7 +47,7 @@ struct EditLanguageView: View {
         Spacer()
 
         Text(strings.language)
-          .font(.title3.bold())
+          .font(.app(.title3, .medium))
           .foregroundColor(.appForegroundAdaptive)
 
         Spacer()
@@ -72,10 +72,10 @@ struct EditLanguageView: View {
         } label: {
           HStack(spacing: 12) {
             Text(lang.flag)
-              .font(.title2)
+              .font(.app(.title2))
 
             Text(lang.displayName)
-              .font(.subheadline)
+              .font(.app(.subheadline))
               .foregroundColor(.appForegroundAdaptive)
 
             Spacer()
