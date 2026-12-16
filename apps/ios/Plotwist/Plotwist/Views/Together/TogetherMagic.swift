@@ -6,6 +6,7 @@
 //  gives the room, a fan of posters, and the poster card itself.
 //
 
+import CoreImage
 import SwiftUI
 
 // MARK: - Motion
@@ -59,38 +60,107 @@ extension AnyTransition {
 
 // MARK: - Light from the poster
 
-/// The poster, blurred into the room's light. Changes softly when the poster does.
+/// The poster's colors as light along the screen's own edge, the way a voice screen
+/// glows while it talks: a thin line around the bottom corners that climbs the sides
+/// and fades out halfway up, with a faint haze inside. It shimmers slowly. Changes
+/// softly with the poster; holds still with Reduce Motion.
 struct PosterGlow: View {
   let url: URL?
-  var intensity: Double = 0.6
+  var intensity: Double = 0.7
+
+  /// Close to the iPhone's own screen corners, so the line follows the glass.
+  private let screenCorner: CGFloat = 58
+
+  @State private var colors: [Color]?
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
-    Color.appBackgroundAdaptive
-      .overlay {
-        ZStack {
-          if let url {
-            CachedAsyncImage(url: url) { image in
-              image.resizable().scaledToFill()
-            } placeholder: {
-              Color.clear
-            }
-            .scaleEffect(1.3)
-            .blur(radius: 90)
-            .saturation(1.5)
-            .opacity(intensity)
-            .id(url)
-            .transition(.opacity)
+    GeometryReader { proxy in
+      let size = proxy.size
+      ZStack {
+        if let colors, colors.count == 2 {
+          TimelineView(.animation(paused: reduceMotion)) { timeline in
+            let t = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate
+            // Two slow waves that never line up, so it shimmers instead of pulsing.
+            let shimmer = 0.5 + 0.3 * sin(t * 1.3) + 0.2 * sin(t * 3.1 + 1)
+            let reach = 0.5 + 0.08 * sin(t * 0.9)
+            edge(colors, size: size, reach: reach)
+              .opacity(intensity * (0.65 + 0.35 * shimmer))
           }
+          .transition(.opacity)
+          .id(colors.description)
         }
-        .animation(.easeInOut(duration: 0.7), value: url)
       }
-      .overlay(
-        LinearGradient(
-          colors: [.clear, Color.appBackgroundAdaptive.opacity(0.7)], startPoint: .center,
-          endPoint: .bottom)
+      .frame(width: size.width, height: size.height)
+    }
+    .animation(.easeInOut(duration: 0.9), value: colors?.description)
+    .allowsHitTesting(false)
+    .ignoresSafeArea()
+    .task(id: url) {
+      guard let url else { colors = nil; return }
+      guard let image = await ImageCache.shared.loadImage(from: url) else { return }
+      let found = await Task.detached(priority: .utility) { PosterLight.colors(of: image) }.value
+      colors = found
+    }
+  }
+
+  private func edge(_ colors: [Color], size: CGSize, reach: Double) -> some View {
+    let shape = RoundedRectangle(cornerRadius: screenCorner, style: .continuous)
+    let tint = LinearGradient(colors: [colors[0], colors[1], colors[0]], startPoint: .leading, endPoint: .trailing)
+    return ZStack {
+      // Faint haze rising from the bottom.
+      Rectangle()
+        .fill(LinearGradient(colors: [colors[1].opacity(0.10), .clear], startPoint: .bottom, endPoint: .top))
+      // Halo, then the thin bright line on the glass.
+      shape.inset(by: 1).stroke(tint, lineWidth: 10).blur(radius: 12).opacity(0.7)
+      shape.inset(by: 0.75).stroke(tint, lineWidth: 1.5).blur(radius: 0.5)
+    }
+    .frame(width: size.width, height: size.height)
+    .mask(
+      LinearGradient(
+        stops: [.init(color: .black, location: 0), .init(color: .clear, location: reach)],
+        startPoint: .bottom, endPoint: .top
       )
-      .clipped()
-      .ignoresSafeArea()
+    )
+  }
+}
+
+/// Average color of the top and the bottom of a poster, made bright enough to read as light.
+enum PosterLight {
+  private static let context = CIContext(options: [.workingColorSpace: NSNull()])
+
+  static func colors(of image: UIImage) -> [Color]? {
+    guard let cg = image.cgImage else { return nil }
+    let input = CIImage(cgImage: cg)
+    let extent = input.extent
+    let halves = [
+      CGRect(x: extent.minX, y: extent.midY, width: extent.width, height: extent.height / 2),
+      CGRect(x: extent.minX, y: extent.minY, width: extent.width, height: extent.height / 2),
+    ]
+    let found = halves.compactMap { average(of: input, in: $0) }
+    return found.count == 2 ? found : nil
+  }
+
+  private static func average(of image: CIImage, in rect: CGRect) -> Color? {
+    guard
+      let filter = CIFilter(
+        name: "CIAreaAverage",
+        parameters: [kCIInputImageKey: image, kCIInputExtentKey: CIVector(cgRect: rect)]),
+      let output = filter.outputImage
+    else { return nil }
+    var pixel = [UInt8](repeating: 0, count: 4)
+    context.render(
+      output, toBitmap: &pixel, rowBytes: 4, bounds: CGRect(x: 0, y: 0, width: 1, height: 1),
+      format: .RGBA8, colorSpace: nil)
+    var hue: CGFloat = 0, saturation: CGFloat = 0, brightness: CGFloat = 0, alpha: CGFloat = 0
+    UIColor(
+      red: CGFloat(pixel[0]) / 255, green: CGFloat(pixel[1]) / 255, blue: CGFloat(pixel[2]) / 255,
+      alpha: 1
+    ).getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: &alpha)
+    // A dark poster still gives off some light; a gray one gets a little color back.
+    return Color(
+      hue: Double(hue), saturation: Double(min(1, saturation * 1.4)),
+      brightness: Double(max(brightness, 0.8)))
   }
 }
 

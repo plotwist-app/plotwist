@@ -77,7 +77,7 @@ struct TogetherView: View {
   var body: some View {
     ZStack {
       Color.appBackgroundAdaptive.ignoresSafeArea()
-      PosterGlow(url: light, intensity: 0.55)
+      PosterGlow(url: light)
         .opacity(light == nil ? 0 : 1)
         .animation(.easeInOut(duration: 0.6), value: light)
 
@@ -223,6 +223,8 @@ struct TogetherView: View {
           stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.4)],
           startPoint: .top, endPoint: .bottom
         )
+        // Over a poster's light the buttons sit in the glow, not on a black band.
+        .opacity(light == nil ? 1 : 0)
         .ignoresSafeArea())
   }
 
@@ -980,31 +982,44 @@ struct TogetherView: View {
     .accessibilityLabel(label.capitalized)
   }
 
-  /// Name, year and why it's here, under the card. Always two lines tall for the
-  /// title, so the buttons never move between a short and a long one.
+  /// Name and year, runtime and genre, then why it's here as a gray badge. A fixed
+  /// height, so the buttons never move between a short and a long title.
   private func cardInfo(_ movie: SearchResult) -> some View {
     VStack(spacing: 6) {
-      Text(movie.displayTitle)
-        .font(.app(size: 24, weight: .medium))
-        .foregroundColor(.appForegroundAdaptive)
-        .multilineTextAlignment(.center)
-        .lineLimit(2)
-      Text(facts[movie.id] ?? movie.releaseDate.map { String($0.prefix(4)) } ?? "")
-        .font(.app(.subheadline))
-        .foregroundColor(.appMutedForegroundAdaptive)
-        .contentTransition(.opacity)
+      titleWithYear(movie.displayTitle, date: movie.releaseDate)
+      if let line = facts[movie.id], !line.isEmpty {
+        Text(line)
+          .font(.app(.subheadline))
+          .foregroundColor(.appMutedForegroundAdaptive)
+          .transition(.opacity)
+      }
       Label(reason(for: movie), systemImage: wantedBy[movie.id]?.isEmpty == false ? "heart.fill" : "star.fill")
         .font(.app(.subheadline, .medium))
         .foregroundColor(.appForegroundAdaptive)
-        .padding(.top, 6)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 7)
+        .background(Capsule().fill(Color.appInputFilled))
+        .padding(.top, 10)
     }
     .padding(.horizontal, 32)
     .frame(maxWidth: .infinity)
-    .frame(height: 132, alignment: .top)
-    .padding(.top, 22)
+    // Centered between the card and the buttons, so a one-line title doesn't leave
+    // a hole above the buttons; the buttons still never move.
+    .frame(height: 150, alignment: .center)
+    .padding(.top, 8)
     .id(movie.id)
     .transition(.opacity)
     .animation(.soft, value: facts[movie.id])
+  }
+
+  /// The name with its year after it in parentheses, in the same type: "Clube da Luta (1999)".
+  private func titleWithYear(_ title: String, date: String?) -> some View {
+    let year = date.map { String($0.prefix(4)) } ?? ""
+    return Text(year.isEmpty ? title : "\(title)\u{00A0}(\(year))")
+      .font(.app(size: 24, weight: .medium))
+      .foregroundColor(.appForegroundAdaptive)
+      .multilineTextAlignment(.center)
+      .lineLimit(2)
   }
 
   private func reason(for movie: SearchResult) -> String {
@@ -1086,14 +1101,12 @@ struct TogetherView: View {
       .overlay(alignment: .bottom) { supporters(m).offset(y: 18) }
 
       VStack(spacing: 4) {
-        Text(m.title)
-          .font(.app(size: 24, weight: .medium))
-          .foregroundColor(.appForegroundAdaptive)
-          .multilineTextAlignment(.center)
-          .lineLimit(2)
-        Text(facts[m.tmdbId] ?? m.releaseDate.map { String($0.prefix(4)) } ?? "")
-          .font(.app(.subheadline))
-          .foregroundColor(.appMutedForegroundAdaptive)
+        titleWithYear(m.title, date: m.releaseDate)
+        if let line = facts[m.tmdbId], !line.isEmpty {
+          Text(line)
+            .font(.app(.subheadline))
+            .foregroundColor(.appMutedForegroundAdaptive)
+        }
       }
       .padding(.top, 30)
     }
@@ -1330,14 +1343,13 @@ struct TogetherView: View {
     }
   }
 
-  /// "2012 · 2h23 · Action" for the cards and posters that are about to show.
+  /// "2h23 · Action" (the year sits with the title) for the cards and posters that are about to show.
   private func loadFacts(_ ids: [Int]) async {
     let language = Language.current.rawValue
     for id in ids where facts[id] == nil {
       guard let d = try? await TMDBService.shared.getMovieDetails(id: id, language: language)
       else { continue }
       var parts: [String] = []
-      if let year = d.releaseDate?.prefix(4), !year.isEmpty { parts.append(String(year)) }
       if let r = d.runtime, r > 0 {
         parts.append(r >= 60 ? "\(r / 60)h\(String(format: "%02d", r % 60))" : "\(r) min")
       }
