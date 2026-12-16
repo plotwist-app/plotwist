@@ -60,12 +60,16 @@ extension AnyTransition {
 
 // MARK: - Light from the poster
 
-/// The poster's colors as a soft light at the bottom of the screen, the way a voice
-/// screen glows while it listens. It breathes slowly and its two colors drift past each
-/// other. The rest stays dark. Changes softly with the poster.
+/// The poster's colors as light along the screen's own edge, the way a voice screen
+/// glows while it talks: a thin line around the bottom corners that climbs the sides
+/// and fades out halfway up, with a faint haze inside. It shimmers slowly. Changes
+/// softly with the poster; holds still with Reduce Motion.
 struct PosterGlow: View {
   let url: URL?
-  var intensity: Double = 0.32
+  var intensity: Double = 0.7
+
+  /// Close to the iPhone's own screen corners, so the line follows the glass.
+  private let screenCorner: CGFloat = 58
 
   @State private var colors: [Color]?
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -77,15 +81,11 @@ struct PosterGlow: View {
         if let colors, colors.count == 2 {
           TimelineView(.animation(paused: reduceMotion)) { timeline in
             let t = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate
-            let breath = (sin(t * 2 * .pi / 6) + 1) / 2  // one breath every 6 s
-            ZStack {
-              blob(colors[0], size: size)
-                .offset(x: size.width * 0.22 * sin(t * 2 * .pi / 11))
-              blob(colors[1], size: size)
-                .offset(x: -size.width * 0.22 * sin(t * 2 * .pi / 13 + 1))
-            }
-            .scaleEffect(x: 1, y: 0.85 + 0.3 * breath, anchor: .bottom)
-            .opacity(intensity * (0.75 + 0.25 * breath))
+            // Two slow waves that never line up, so it shimmers instead of pulsing.
+            let shimmer = 0.5 + 0.3 * sin(t * 1.3) + 0.2 * sin(t * 3.1 + 1)
+            let reach = 0.5 + 0.08 * sin(t * 0.9)
+            edge(colors, size: size, reach: reach)
+              .opacity(intensity * (0.65 + 0.35 * shimmer))
           }
           .transition(.opacity)
           .id(colors.description)
@@ -104,12 +104,24 @@ struct PosterGlow: View {
     }
   }
 
-  private func blob(_ color: Color, size: CGSize) -> some View {
-    Ellipse()
-      .fill(color)
-      .frame(width: size.width * 1.1, height: size.height * 0.34)
-      .position(x: size.width / 2, y: size.height * 1.04)
-      .blur(radius: 60)
+  private func edge(_ colors: [Color], size: CGSize, reach: Double) -> some View {
+    let shape = RoundedRectangle(cornerRadius: screenCorner, style: .continuous)
+    let tint = LinearGradient(colors: [colors[0], colors[1], colors[0]], startPoint: .leading, endPoint: .trailing)
+    return ZStack {
+      // Faint haze rising from the bottom.
+      Rectangle()
+        .fill(LinearGradient(colors: [colors[1].opacity(0.10), .clear], startPoint: .bottom, endPoint: .top))
+      // Halo, then the thin bright line on the glass.
+      shape.inset(by: 1).stroke(tint, lineWidth: 10).blur(radius: 12).opacity(0.7)
+      shape.inset(by: 0.75).stroke(tint, lineWidth: 1.5).blur(radius: 0.5)
+    }
+    .frame(width: size.width, height: size.height)
+    .mask(
+      LinearGradient(
+        stops: [.init(color: .black, location: 0), .init(color: .clear, location: reach)],
+        startPoint: .bottom, endPoint: .top
+      )
+    )
   }
 }
 
